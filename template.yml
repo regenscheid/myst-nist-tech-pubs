@@ -1,0 +1,33 @@
+jtex: v1
+title: 'NIST-tech-pubs'
+description: 'NIST SP 800-series and NISTIRs'
+version: 1.0.0
+license: TODO
+source: 'https://github.com/regenscheid/myst-nist-tech-pubs'
+thumbnail: ./thumbnail.png
+authors:
+  - name: 'Andrew Regenscheid'
+    website: 'https://github.com/regenscheid/myst-nist-tech-pubs'
+    affiliations:
+      - 'NIST'
+tags:
+  - paper
+parts:
+  - id: abstract
+    required: true
+    description: >
+      A good abstract will begin with a short description of the problem being
+      addressed, briefly describe the new data or analyses, then briefly states
+      the main conclusion(s) and how they are supported and uncertainties.
+doc:
+  - id: title
+    required: true
+  - id: bibliography
+options:
+  - type: boolean
+    id: draft
+    description: Mark the document as draft
+files:
+  - template.tex
+packages:
+  - amsmath
