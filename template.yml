@@ -2,7 +2,7 @@ jtex: v1
 title: 'NIST-tech-pubs'
 description: 'NIST SP 800-series and NISTIRs'
 version: 1.0.0
-license: TODO
+license: NIST-PD
 source: 'https://github.com/regenscheid/myst-nist-tech-pubs'
 thumbnail: ./thumbnail.png
 authors:
@@ -29,5 +29,68 @@ options:
     description: Mark the document as draft
 files:
   - template.tex
+  - images/gov-logos/DoC-logo.pdf
+  - images/gov-logos/NIST-logo.pdf
+  - images/crossmark-logos/CROSSMARK-horizontal-color.pdf
+  - images/crossmark-logos/CROSSMARK-horizontal-color.svg
+  - images/crossmark-logos/CROSSMARK-horizontal-grays.pdf
+  - images/crossmark-logos/CROSSMARK-horizontal-grays.svg
+  - images/crossmark-logos/CROSSMARK-logo-square-color.pdf
+  - images/crossmark-logos/CROSSMARK-logo-square-color.svg
+  - images/crossmark-logos/CROSSMARK-logo-square-grays.pdf
+  - images/crossmark-logos/CROSSMARK-logo-square-grays.svg
+  - fonts/calibri.ttf
+  - fonts/calibrib.ttf
+  - fonts/calibrii.ttf
+  - fonts/calibriz.ttf
 packages:
   - amsmath
+  - etoolbox
+  - ifthen
+  - iftex
+  - mathptmx
+  - fontenc
+  - fontspec
+  - carlito
+  - amsfonts
+  - bm
+  - pifont
+  - textcomp
+  - bold-extra
+  - eucal
+  - textgreek
+  - moresize
+  - microtype
+  - ragged2e
+  - graphicx
+  - xcolor
+  - epstopdf
+  - import
+  - footmisc
+  - fancyhdr
+  - lastpage
+  - nowidow
+  - pdfcomment
+  - bookmark
+  - soul
+  - tabularx
+  - booktabs
+  - longtable
+  - float
+  - xurl
+  - tcolorbox
+  - varwidth
+  - lineno
+  - titlesec
+  - appendix
+  - enumitem
+  - multicol
+  - secdot
+  - tocloft
+  - parskip
+  - natbib
+  - caption
+  - imakeidx
+  - suffix
+  - datetime
+  - silence
