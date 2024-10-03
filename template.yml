@@ -25,6 +25,31 @@ parts:
       Acknowledgments are not compulsory. Where included they should be brief.
       Grant or contribution numbers may be acknowledged. Please refer to
       Journal-level guidance for any specific requirements.
+  - id: author_contributions
+    required: false
+    description: >
+      OPTIONAL: Provide statement on the contributions of each author using the 
+      ANSI/NISO Z39.104-2022 CRediT roles taxonomy. This can also be used to inform 
+      the sequence of authors on the cover page and in the citation (i.e., authors
+      with more roles are listed first
+  - id: foreword
+    required: false
+    description: >
+      OPTIONAL: The foreword is an introductory statement that presents background 
+      material or places the report in context. It is usually written by someone other 
+      than the creator of the report. The name and affiliation of the foreword author 
+      should be listed.
+  - id: preface
+    required: false
+    description: >
+      OPTIONAL: A preface is an introductory statement that announces the purpose and 
+      scope of the report and may acknowledge contributions of those not listed as authors. 
+      Material that is not necessary for understanding the report belongs in the preface.
+  - id: note_to_reviewers
+    required: false
+    description: >
+      OPTIONAL. For example, use to ask questions (in a draft version) that the authors 
+      would like the reviewers to take in consideration for the purpose of feedback.    
   - id: appendix
     required: false
     description: >
@@ -36,20 +61,36 @@ doc:
   - id: title
     required: true
   - id: short_title
-    required: false
-  - id: bibliography
+    required: true
+    description: First line of title in page header
   - id: subtitle
     required: false
+  - id: doi
+    required: true
+    description: in the format 10.6028/NIST.XXX.XXXX
   - id: keywords
     required: false
   - id: authors
     required: true
   - id: affiliations
     required: false
+  - id: bibliography
 options:
+  - type: string
+    id: publication_identifier
+    required: true
+    description: e.g. NIST SP 800-XXX
   - type: boolean
     id: draft
     description: Mark the document as draft
+  - type: string
+    id: short_title_two
+    required: false
+    description: If needed, second line of title in page header
+  - type: string  
+    id: internal_header_text
+    required: false
+    description: Optional header text on cover page, intended for identifying internal drafts
 files:
   - template.tex
   - images/gov-logos/DoC-logo.pdf

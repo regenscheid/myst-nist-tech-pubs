@@ -3,7 +3,7 @@
 % Read the initial PDF for the LaTeX project explanation
 
 %% Initial declarations: use percentage sign (%) to comment \DocumentMetadata to debug without tagging
-\DocumentMetadata{testphase=phase-II}  %pdfversion=1.7, uncompress
+%\DocumentMetadata{testphase=phase-II}  %pdfversion=1.7, uncompress
 \documentclass[12pt]{article}
 
 
@@ -1265,11 +1265,16 @@
 %%% REplace this by a generic string command \pubseriescode: ... InteragencyRep, InternalRep, SP250, SP260, ..., SP2220, TechNote, TechTransfBrief, VotingTech. For now, simply ignore this command unless this is an SP800 or IR publication:
 %%% \newtoggle{is_sp800}\togglefalse{is_sp800}
 
-\newcommand{\pubnumberSimple}{Publication Identifier}   % simple version, without tooltip commands, to use for automatic email subject
-\newcommand{\pubnumber}{Publication Identifier} % Same as \pubnumberSimple, but may include tooltips, e.g., \NISTIR\ 8124C \ipd, \SP\ 800-224, \FIPS\ 203
+[# if options.publication_identifier #]
+    \newcommand{\pubnumberSimple}{[-options.publication_identifier-]}   % simple version, without tooltip commands, to use for automatic email subject
+    \newcommand{\pubnumber}{[-options.publication_identifier-]} % Same as \pubnumberSimple, but may include tooltips, e.g., \NISTIR\ 8124C \ipd, \SP\ 800-224, \FIPS\ 203
+[# else #]
+    \newcommand{\pubnumberSimple}{NIST SP 800-XXX}   % simple version, without tooltip commands, to use for automatic email subject
+    \newcommand{\pubnumber}{NIST SP 800-XXX} % Same as \pubnumberSimple, but may include tooltips, e.g., \NISTIR\ 8124C \ipd, \SP\ 800-224, \FIPS\ 203
+[# endif #]
 
 %%% Document object identifier (DOI). Do not define command \DOI, as it's often used by biblio 
-\newcommand{\simpleDOI}{10.6028/NIST.XXX.XXXX} %% simple DOI
+\newcommand{\simpleDOI}{[-doc.doi-]} %% simple DOI
 
 %%% The following three commands are automatic
 \newcommand{\urlDOI}{https://doi.org/\simpleDOI} %% (non-hypoerlinked) URL that leads to the DOI
@@ -1279,20 +1284,34 @@
 \newcommand{\pubmonth}{Month}
 \newcommand{\pubyear}{Year}
 \newcommand{\erratadate}{MM-DD-YYYY}  %%% if applicable (not yet integrated into template)
-\newcommand{\pubtitle}{Title of This Publication}
-\newcommand{\pubsubtitle}{Subtitle of This Publication (optional)} % leave empty if no subtitle %
+
+
+\newcommand{\pubtitle}{[-doc.title-]}
+
+[# if doc.subtitle #]
+    \newcommand{\pubsubtitle}{[-doc.subtitle-]} 
+[# else #]
+    \newcommand{\pubsubtitle}{} % leave empty if no subtitle %
+[# endif #]
 
 % Set the ShortTitle values, for the page header
-\newcommand{\ShortTitleOne}{[ShortTitle Line 1]}
-\newcommand{\ShortTitleTwo}{[ShortTitle Line 2, if needed]}
+\newcommand{\ShortTitleOne}{[-doc.short_title-]}
+[# if options.short_title_two #]
+    \newcommand{\ShortTitleTwo}{[-options.short_title_two-]}
+[# else #]
+    \newcommand{\ShortTitleTwo}{}
+[# endif #]
 
 %\newcommand{\draftstage}{Draft Stage} % Draft Stage is REQUIRED for drafts/preprints; Draft stages are listed in the NIST Publication Identifier guidance: https://www.nist.gov/nist-research-library/nist-technical-series-publications-author-instructions#pubid   %
 \newcommand{\draftstage}{}  %%% used in the header!? check page-styles.tex
 \newcommand{\DraftStageHdr}{}  %%% To appear in the left top header in front of hte pubid
 
 %%% Optional header only for internal development versions
-\newcommand{\internalDraftHeadText}{\red{[Internal draft 2024-08-08]}}  %\mytoday
-
+[# if options.internal_header_text #]
+    \newcommand{\internalDraftHeadText}{\red{[-options.internal_header_text-]}} 
+[# else #]
+    \newcommand{\internalDraftHeadText}{} 
+[# endif #]
 
 \newcommand{\commentstart}{MMMM DD, 20YY} % Drafts: comment period start date
 \newcommand{\commentend}{Month DD, 20YY} % Drafts: comment period end date
@@ -1576,35 +1595,45 @@ Organizations are encouraged to review all draft publications during public comm
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% Author Contributions
-\newcommand{\textAuthorContributions}{OPTIONAL: Provide statement on the contributions of each author using the ANSI/NISO Z39.104-2022 CRediT roles taxonomy. This can also be used to inform the sequence of authors on the cover page and in the citation (i.e., authors with more roles are listed first).
-
-%%% \textbf{\authorone}: Conceptualization, Methodology, Software. \textbf{\authortwo}: Data curation, Writing- Original draft preparation. \textbf{\authorthree}: Visualization, Investigation. \textbf{\authorfour}: Supervision. \textbf{\authorfive}: Software, Validation. \textbf{\authorsix}: Writing- Reviewing and Editing.
-}
-%\renewcommand{\textAuthorContributions}{} %% uncomment this line to clear out the Author Contributions
+[# if parts.author_contributions #]
+    \newcommand{[-parts.author_contributions-]}
+[# else #]
+    \newcommand{\textAuthorContributions}{}
+[# endif #]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% Foreword
-\newcommand{\textForeword}{OPTIONAL. The foreword is an introductory statement that presents background material or places the report in context. It is usually written by someone other than the creator of the report. The name and affiliation of the foreword author should be listed.}
-%\renewcommand{\textForeword}{}  %% uncomment this line to clear out the Foreword section
-
+[# if parts.foreword #]
+    \newcommand{\textForeword}{[-parts.foreword-]}
+[# else #]
+    \newcommand{\textForeword}{} 
+[# endif #]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% Preface
-\newcommand{\textPreface}{OPTIONAL. A preface is an introductory statement that announces the purpose and scope of the report and may acknowledge contributions of those not listed as authors. Material that is not necessary for understanding the report belongs in the preface.} 
-% \renewcommand{\textPreface}{} %% uncomment this line to clear out the Preface section
-
+[# if parts.preface #]
+    \newcommand{\textPreface}{[-parts.preface-]}
+[# else #]
+    \newcommand{\textPreface}{} 
+[# endif #]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% Acknowledgments
 [# if parts.acknowledgments #]
-\newcommand{\textAcknowledgmentsToOthers}{[-parts.acknowledgments-]}
+    \newcommand{\textAcknowledgmentsToOthers}{[-parts.acknowledgments-]}
+[# else #]
+    \newcommand{\textAcknowledgmentsToOthers}{}
 [# endif #]
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% NOTE TO THE REVIEWERS [in final version] / Readers [in Draft version]
-\newcommand{\textNoteToReviewers}{OPTIONAL. For example, use to ask questions (in a draft version) that the authors would like the reviewers to take in consideration for the purpose of feedback.} %
-   %% author can edit the content
+[# if parts.note_to_reviewers #]
+    \newcommand{\textNoteToReviewers}{[-parts.note_to_reviewers-]}
+[# else #]
+    \newcommand{\textNoteToReviewers}{}
+[# endif #]
+
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   	PDF PROPERTIES
