@@ -3,8 +3,12 @@
 % Read the initial PDF for the LaTeX project explanation
 
 %% Initial declarations: use percentage sign (%) to comment \DocumentMetadata to debug without tagging
-%\DocumentMetadata{testphase=phase-II}  %pdfversion=1.7, uncompress
+\DocumentMetadata{testphase=phase-II}  %pdfversion=1.7, uncompress
 \documentclass[12pt]{article}
+
+
+% MystMD Imports
+[- IMPORTS -]
 
 % Loads NIST-Pub template settings: packages, formats, auth{01,02,03,04}-... files, and covers+frontmatter
 %
@@ -45,8 +49,11 @@
 %%%%%%%%%%%% TOGGLE 1: draft
 %%%%%% TRUE OR FALSE? % REQUIRED!!! Select either Draft (toggletrue) or Final (togglefalse)
 \newtoggle{draft}
-%\togglefalse{draft} % use if this is Final verion
+[# if options.draft #]
 \toggletrue{draft}   % use if this is a Draft (ipd, 2pd, etc), e.g., it will include line numbers
+[# else #]
+\togglefalse{draft} % use if this is Final verion
+[# endif #]
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -360,20 +367,20 @@
 
 
 %%%%%%%%% HYPER-REFERENCING AND FORMATTING
-\newcommand{\refalg}[1]{Algorithm~\hyperref[#1]{\ref{#1}}}		% Algorithm~\ref{#1} ... or abbreviate as Alg.~\ref{#1}
-\newcommand{\refapp}[1]{Appendix~\hyperref[#1]{\ref{#1}}}		% Appendix~\ref{#1}
+\newcommand{\refalg}[1]{Algorithm~\hyperref[{#1}]{\ref{#1}}}		% Algorithm~\ref{#1} ... or abbreviate as Alg.~\ref{#1}
+\newcommand{\refapp}[1]{Appendix~\hyperref[{#1}]{\ref{#1}}}		% Appendix~\ref{#1}
 
 
 %%% If authors want, they can us Fig., Sec., Alg. (as long as it's consistent throught the document)
 \renewcommand{\figurename}{Figure}
 \captionsetup{labelfont=bf,labelsep=period,justification=raggedright}   
 
-\newcommand{\reffig}[1]{\figurename~\hyperref[#1]{\ref{#1}}}	% Fig.~\ref{#1}
-\newcommand{\reffigure}[1]{Figure~\hyperref[#1]{\ref{#1}}}		% Figure~\ref{#1}
+\newcommand{\reffig}[1]{\figurename~\hyperref[{#1}]{\ref{#1}}}	% Fig.~\ref{#1}
+\newcommand{\reffigure}[1]{Figure~\hyperref[{#1}]{\ref{#1}}}		% Figure~\ref{#1}
 
-\newcommand{\refsec}[1]{Section~\hyperref[#1]{\ref{#1}}}		% Section~\ref{#1}
+\newcommand{\refsec}[1]{Section~\hyperref[{#1}]{\ref{#1}}}		% Section~\ref{#1}
 \newcommand{\refsecs}[2]{Sections~\ref{#1} and~\ref{#2}}
-\newcommand{\reftab}[1]{Table~\hyperref[#1]{\ref{#1}}}			% Table~\ref{#1}
+\newcommand{\reftab}[1]{Table~\hyperref[{#1}]{\ref{#1}}}			% Table~\ref{#1}
 
 %%% Some useful abbreviations
 \newcommand{\tbs}[1]{\textbackslash #1} %
@@ -431,25 +438,25 @@
 \titleformat{\paragraph}{\tagprefixforsec{H4}\normalsize\bfseries}{\theparagraph.}{0.3em}{}[\tagsuffixforsec]
 
 
-\newcommand{\topspdfbookmark}[3][]{\texorpdfstring{\pdfbookmark[#1]{#2}{#3}}{#2}}
+\newcommand{\topspdfbookmark}[3][]{\texorpdfstring{\pdfbookmark[{#1}]{#2}{#3}}{#2}}
 
 %%%%%% Versions with corresponding pdfmbookmarks ... to be used in frontmatter
 %%% \tagbkmsection*[level(default is 2)]{title}{label}
-\WithSuffix\newcommand\tagbkmsection*[3][2]{\vskip0pt\phantomsection\section*{\topspdfbookmark[#1]{#2}{pdfbkm:#3}#2}\label{#3}}
+\WithSuffix\newcommand\tagbkmsection*[3][2]{\vskip0pt\phantomsection\section*{\topspdfbookmark[{#1}]{#2}{pdfbkm:#3}#2}\label{#3}}
 %%% \tagbkmsubsection*[level(default is 3)]{title}{label}
-\WithSuffix\newcommand\tagbkmsubsection*[3][3]{\vskip0pt\phantomsection\subsection*{\topspdfbookmark[#1]{#2}{pdfbkm:#3}#2}\label{#3}}
+\WithSuffix\newcommand\tagbkmsubsection*[3][3]{\vskip0pt\phantomsection\subsection*{\topspdfbookmark[{#1}]{#2}{pdfbkm:#3}#2}\label{#3}}
 
 
 \newcommand{\tagHeading}[1]{\simpletag{H}{#1}}
 %%% \bkmparagraphheader[pdfbkm level]{header}{label}  %% like \tagbkmsubsection* but doesn't have noticeable vertical spacing
 
 %%% \bkmtagheadinglabel[pdfbkm level(default is 3)]{title}{label}
-%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[#1]{#2}{pdfbkm:#3}\tagHeading{\textbf{#1}}\label{#3}\vskip0pt}
-%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[#1]{#2}{pdfbkm:#3}\tagHeading{\textbf{#2}}\label{#3}\vskip0pt}
-\newcommand{\bkmtagheadinglabel}[3][3]{\vskip0pt\phantomsection\pdfbookmark[#1]{#2}{pdfbkm:#3}\textbf{#2}\label{#3}\vskip0pt}
-\newcommand{\bkmtagheadinglabelnosep}[3][3]{\bkmtagheadinglabel[#1]{#2}{#3}\vspace{-\parsep}}
+%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\tagHeading{\textbf{#1}}\label{#3}\vskip0pt}
+%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\tagHeading{\textbf{#2}}\label{#3}\vskip0pt}
+\newcommand{\bkmtagheadinglabel}[3][3]{\vskip0pt\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\textbf{#2}\label{#3}\vskip0pt}
+\newcommand{\bkmtagheadinglabelnosep}[3][3]{\bkmtagheadinglabel[{#1}]{#2}{#3}\vspace{-\parsep}}
 
-%\newcommand{\bkmtagheadinglabel}[3][3]{\tagbkmsubsection*[#1]{#2}{#3}}  %% temporary for debugging
+%\newcommand{\bkmtagheadinglabel}[3][3]{\tagbkmsubsection*[{#1}]{#2}{#3}}  %% temporary for debugging
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%% Tagging, hyper-referencing, and indexing of Figures, Tables, and Others
@@ -457,9 +464,9 @@
 
 \let\oldincgr\includegraphics
 %%% %\tagpdfparaOff\tagpdfparaOn
-\renewcommand{\includegraphics}[2][]{\simpletag{Figure}{\oldincgr[#1]{#2}}}  % \nonparawraptag{
-%\newcommand{\tooltipedincludegraphics}[3][]{\nonparawraptag{\simpletag{Figure}{\pdftooltip{\oldincgr[#1]{#2}}{#3}}}}
-\newcommand{\tooltipedincludegraphics}[3][]{\pdftooltip{\includegraphics[#1]{#2}}{#3}}
+\renewcommand{\includegraphics}[2][]{\simpletag{Figure}{\oldincgr[{#1}]{#2}}}  % \nonparawraptag{
+%\newcommand{\tooltipedincludegraphics}[3][]{\nonparawraptag{\simpletag{Figure}{\pdftooltip{\oldincgr[{#1}]{#2}}{#3}}}}
+\newcommand{\tooltipedincludegraphics}[3][]{\pdftooltip{\includegraphics[{#1}]{#2}}{#3}}
 
 
 %%% \tabcaption: command similar to \caption, but it includes a line number
@@ -1551,9 +1558,13 @@ Organizations are encouraged to review all draft publications during public comm
 %%% Move here all author-defined paragraphs that belong in the frontmatter:
 
 %%% MANDATORY: 
-% Abstract: \pubabstract
+% Abstract: \ pubabstract %
 
-\newcommand{\pubabstract}{REQUIRED. Concise, informative statement of the purpose, scope, methods, results, and conclusions/recommendations of the report. Do not include references. This section is required for indexing and cataloging purposes to assist with discoverability of the report.}
+[# if parts.abstract #]
+\newcommand{\pubabstract}{[-parts.abstract-]}
+[# else #]
+\newcommand{\pubabstract}{ABSTRACT MISSING}
+[# endif #]
 
 %%% OPTIONAL: 
 % Contributions: \textAuthorContributions
@@ -1583,12 +1594,11 @@ Organizations are encouraged to review all draft publications during public comm
 % \renewcommand{\textPreface}{} %% uncomment this line to clear out the Preface section
 
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%% Acknowledgments
-\newcommand{\textAcknowledgmentsToOthers}{OPTIONAL (Delete if not needed): acknowledgment to other persons (e.g., reviewers) that provided contributions that do not constitute authorship.}
-
-
+[# if parts.acknowledgments #]
+\newcommand{\textAcknowledgmentsToOthers}{[-parts.acknowledgments-]}
+[# endif #]
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1988,17 +1998,24 @@ Attn: \contactNistOrgUnit{}\\
 %%% Mainmatter: The author should paste content in z01-Sections.tex, or here
 %\input{z01-Sections} %% The author can also split the content in various files
 
+% MystMD template-- Pull content from source docs
+[-CONTENT-]
+
 %%%%%% References
 \newpage\section*{References}\addcontentsline{toc}{section}{References}
 %%% Formatted in nist-template/04-format-references.tex
 
-% \input{nist-instructions/z90-refs} %%% REMOVE THIS FILE CALL WHEN CREATING A NEW PUB
+[# if doc.bibliography #]
+    \bibliography{[- doc.bibliography | join(", ") -]}
+[# endif #]
 
-%\bibliography{z02-References} %% author can call \bibliography for other .bib files
 
 %%%%%% Appendices
-\begin{appendices}
-% \input{z03-Appendices} %% The author can also split the content in various files
-\end{appendices}
+[# if parts.appendix #]
+    \begin{appendices}
+    [-parts.appendix-]
+    \end{appendices}
+[# endif #]
 
+% End of Document
 \end{document}

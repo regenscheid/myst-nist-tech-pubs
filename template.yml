@@ -19,10 +19,33 @@ parts:
       A good abstract will begin with a short description of the problem being
       addressed, briefly describe the new data or analyses, then briefly states
       the main conclusion(s) and how they are supported and uncertainties.
+  - id: acknowledgments
+    required: false
+    description: >
+      Acknowledgments are not compulsory. Where included they should be brief.
+      Grant or contribution numbers may be acknowledged. Please refer to
+      Journal-level guidance for any specific requirements.
+  - id: appendix
+    required: false
+    description: >
+      An appendix contains supplementary information that is not an essential
+      part of the text itself but which may be helpful in providing a more
+      comprehensive understanding of the research problem or it is information
+      that is too cumbersome to be included in the body of the paper.
 doc:
   - id: title
     required: true
+  - id: short_title
+    required: false
   - id: bibliography
+  - id: subtitle
+    required: false
+  - id: keywords
+    required: false
+  - id: authors
+    required: true
+  - id: affiliations
+    required: false
 options:
   - type: boolean
     id: draft
