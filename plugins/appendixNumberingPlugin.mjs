@@ -60,7 +60,7 @@ const appendixPlugin = {
           visit(tree, 'heading', (node, index, parent) => {
             if (!parent || typeof index !== 'number') return;
 
-            console.log('Processing heading:', node);
+            //console.log('Processing heading:', node);
 
             // Skip headings marked unnumbered- e.g., if the .nonumber plugin marked them
             // Also skip if the node has already been enumerated. The first appendix will be
@@ -85,6 +85,7 @@ const appendixPlugin = {
                 type: 'raw',
                 tex: '\\appendix\n',
               });
+              index += 1;
             }
 
             // set index as the array index corresponding to adjusted heading depth of node
@@ -102,6 +103,16 @@ const appendixPlugin = {
             node.data ??= {};
             node.data.isAppendix = true;
 
+            // insert appendix block attribute to help with Appendix headings formatting
+            //   Will be used in a CSS to place Appendix before the enumerator
+            parent.children.splice(index, 1, {
+              type: 'block',
+              class: 'appendix',
+              children: [node],
+            });
+            //console.log(`[appendix plugin] Subheading: " → ${enumerator}`);
+            //console.log(`[appendix plugin] Heading Counts: "${headingCounts}"`);
+            //console.log(`[appendix plugin] rawDepth: "${rawDepth}" index: "${header_index}`);
           });
         };
       },
