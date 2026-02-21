@@ -1,0 +1,2050 @@
+%%%%%% MAIN COMPILATION FILE for a NIST PUB (from NIST Library Template 2024)
+%%% Change filename to NIST-\pubid-draft.tex (no spaces), and Compile with lualatex 2024
+% Read the initial PDF for the LaTeX project explanation
+
+%% Initial declarations: use percentage sign (%) to comment \DocumentMetadata to debug without tagging
+%\DocumentMetadata{testphase=phase-II}  %pdfversion=1.7, uncompress
+\documentclass[12pt]{article}
+
+
+% MystMD Imports
+[- IMPORTS -]
+
+% Loads NIST-Pub template settings: packages, formats, auth{01,02,03,04}-... files, and covers+frontmatter
+%
+%%%%%% IMPORTING FILES NEEDED FOR FORMATTING THE TEMPLATE
+
+%%% Toggles with compilation options
+\usepackage{etoolbox} %% allows \newtoggle, ....
+\usepackage{ifthen}   %% \newboolean, \setboolean
+%
+%%%%%% Various Toggles to control how the document is compiled 
+
+%%%%%%%%%%%%%%%%%%
+%%% Three toggles to be set (true or false) by the author:
+  
+  % draft: whether (true) this is for a public draft version (ipd, 2pc, ...) or (false) for a final NIST-Pub version
+  
+  % IS_APPROVED_FOR_PUB: whether (true) this version has been approved for publication, or (false) is an internal draft
+  
+  % use_freefont: whether (true) to use calibri (to emulate a word documebt), or (false) a free font (like carlito ot latin-modern)
+
+%%%%%%%%%%%%%%%%%%
+%%% Other toggles/booleans that the author should not edit, unless for testing or exceptional purposes:
+
+  % boolShowLineNumbers [automatically set]: whether (true) to show line numbers (in public or internal drafts), or (false) to not show them
+
+  % okaytocloft: whther (true) to load the tocloft package or (false) not, which clashes with testphase=phase-III tagging
+  
+
+%%%%%%%%%%%%%%%%%%
+%%% Other files define some tags or boolean variables not meant for direct access by authors
+  % toggle tag, in nist-template/03-cmds-tagging.tex
+  % toggle show_crossmark_logo, in nist-template/04-format-page-styles.tex
+  % boolean boolShowInternalDraftHeader, in nist-template/04-format-page-styles.tex
+  % toggle show_template_annotations, in nist-template/04-format-series.tex
+  % toggle okaytocloft, in nist-template/02-packages.tex  (experimental, to handle the clash between tocloft and phaseIII tagging)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% TOGGLE 1: draft
+%%%%%% TRUE OR FALSE? % REQUIRED!!! Select either Draft (toggletrue) or Final (togglefalse)
+\newtoggle{draft}
+[# if options.draft #]
+\toggletrue{draft}   % use if this is a Draft (ipd, 2pd, etc), e.g., it will include line numbers
+[# else #]
+\togglefalse{draft} % use if this is Final verion
+[# endif #]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Toogle 2: Is this a publishable version, or still an internal draft?
+\newtoggle{IS_APPROVED_FOR_PUB}  %% whether to include a hyperlinked crossmark logo in the publication
+\toggletrue{IS_APPROVED_FOR_PUB}  % if true: adds a crossmark_logo on the top-left side of the first cover
+\togglefalse{IS_APPROVED_FOR_PUB} % if false: adds a right-side header saying this is an internal draft
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% TOGGLE 3: use_freefont
+%%% NOTE: Calibri is licensed as part of MSOffice suite or Windows OS, but is not free in the broad sense of the term
+%%% It's geneally okay to use it to create documents (if having a licensed software), and to embed it in created documents.
+%%% However, the distribution of Calibri is not allowed without a proper license.
+%%% Carlito is an open source alternative available under SIL Open Font License. It's supposed to be metrically compatible with Calibri.
+\newtoggle{use_freefont}
+\togglefalse{use_freefont} % compilation will use carlito font (free)  %%% This option compiles well with both lualatex and pdflatex
+%\togglefalse{font_carlito} % compilation will use calibri (not free)  %%% Currently, this option compiles well with lualatex, but not with pdflatex
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% BOOL 4: boolShowLineNumbers (mostly automatic, but the author can force it)
+%%% Note that boolShowLineNumbers is a variable of type bool, rather than of type toggle
+\newcommand{\newsetbool}[2]{\newbool{#1}\setbool{#1}{#2}}
+\newsetbool{boolShowLineNumbers}{true}  %% default value
+%%% Line numbers should be present in a published draft Pub, but not in a published final Pub
+%%% Line numbers may also be useful in internal drafts, even while internally preparing a final Pub
+%%% Uncomment the next line if this is the final compilation of a final version
+%\setbool{boolShowLineNumbers}{false}
+%% To-do: use simpler boolean formula (with toggles?) like "if draft \OR \NOT{IS_APPROVED_FOR_PUB} then ..."
+\iftoggle{draft}{%
+    \setbool{boolShowLineNumbers}{true}
+    }{%
+    \iftoggle{IS_APPROVED_FOR_PUB}{% nothing
+    }{ % if it's an internal draft of a final publication
+        \setbool{boolShowLineNumbers}{true}
+    }
+}
+ %
+  %% author can edit the content
+
+%%% Packages and commands
+%
+%%%%%%%%%%%% settings.tex: file that loads most needed packages
+
+%%% Note: previous file auth01-toggles.tex already calls etoolbox and ifthen 
+  % it defines toogles use_freefont, okaytocloft, tagpdf, ..., which affect package loading
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{iftex}  % allows \ifPDFTeX, \ifXeTeX, and \ifLuaTeX to consider the compilers
+\usepackage{silence} % disable some unimportant warnings related to pdflatex
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Block of packages related to Fonts
+
+\usepackage{mathptmx} % for some math fonts, but we'll then override the sanserif with carlito or calibri
+
+\ifPDFTeX
+	%\usepackage{cmap} %improves ability to search/copy text from PDF docs. Call before other fonts
+    %\usepackage{mmap} %%% may lead to errors like "Argument of strip@CM@prefix@ has an extra }"
+    \usepackage[T1]{fontenc} %e.g., required for the pipe symbol | in text mode
+    %\usepackage{mathptmx} % for some math fonts
+    \iftoggle{use_freefont}{ %%% Then use Carlito font (open source and free to distribute)
+        \usepackage[sfdefault,lf]{carlito} %lowercase name  % Sets a sans-serif font as default
+        }{
+        \renewcommand{\familydefault}{\sfdefault}
+        \PackageWarning{NIST-Pub-settings.sty}{When using pdflatex, this code cannot select Calibri font. Using default instead (likely CM). To avoid this error, use \toggletrue{freefont_carlito} in the early preamble, or compile with lualatex}
+    }
+    %% Note: carlito and lmodern do not have smallcaps format. tgheros does have it.
+    % Here is a worksaround, redefining \textsc and \scshape to use a small version of capitalized
+    \newcommand{\fauxsc}[1]{{\small \uppercase{#1}}}
+    \let\oldtextsc\textsc\renewcommand{\textsc}[1]{\fauxsc{#1}}
+    %\usepackage{lmodern}
+\else
+    \usepackage{fontspec}
+    \iftoggle{use_freefont}{ %%% Then use Carlito font (open source and free to distribute)
+        \setmainfont{Carlito} %uppercase name
+        %\renewcommand{\familydefault}{\sfdefault}
+        }{ %%% Otherwise use Calibri (not freely distributable)
+        \setmainfont[Path={./fonts/},BoldFont={calibrib.ttf}, ItalicFont={calibrii.ttf}, BoldItalicFont={calibriz.ttf}]{calibri.ttf}
+    }
+    % \usepackage[sfdefault,lf]{carlito} % use this instead of setmainfont if you want font to be Carlito
+\fi
+
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\renewcommand{\familydefault}{\sfdefault}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Packages for symbols, equations, and mathematical operators 
+%\usepackage[utf8]{inputenc}
+%\usepackage{amsmath}
+\usepackage{amsfonts}   
+%\usepackage{amssymb}    
+\ifPDFTeX\usepackage{bm}\else\usepackage{unicode-math}\fi  % load after amssymb, to avoid clash with a few symbols
+
+\usepackage{pifont} % load only if needed (has some special characters, e.g., \ding)
+\usepackage{textcomp} % Provides additional support for text symbols
+
+
+\usepackage{bold-extra} %% allows bold sc and ? bold tt
+\usepackage[mathscr]{eucal} %% alternative shapes for calligraphic letters
+\usepackage{textgreek} % allows \textsigma, ...
+\usepackage{moresize} % allows \Huge to be larger than \huge
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Typography-related packages
+%%% Microtype: enhance typographic quality (aesthetics and readability), with character protrusion and font expansion
+%%% Using option [nopatch=footnote] to avoid "Package microtype Warning: Unable to apply patch `footnote' on input line"
+
+\usepackage[nopatch=footnote]{microtype} 
+% Alternatively, we could also do \usepackage{silence}\WarningFilter{microtype}{Unable to apply patch}
+% \WarningFilter{microtype}{Unable to apply patch `footnote'} % irrelevant warning
+\usepackage{ragged2e}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% for figures and visuals
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx}   
+\usepackage{xcolor}
+\usepackage{epstopdf} % converting EPS figure files to PDF
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% for page formatting
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{import}
+\usepackage[flushmargin,bottom]{footmisc}  
+%%% Note LB: option hang when loading footmisc would clash with the use of tagging, raising the error "A <box> was supposed to be here."  \__kernel_tl_gset:Nx ...
+
+\usepackage{fancyhdr, lastpage}	% formatting document, calculating number of pages, formatting headers
+\setlength{\topmargin}{-0.5in}
+\setlength{\headheight}{39pt}
+\setlength{\oddsidemargin}{0.25in}
+\setlength{\evensidemargin}{0.25in}
+\setlength{\textwidth}{6.0in}
+\setlength{\textheight}{8.5in}
+\usepackage[all]{nowidow}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Hyper-refencing, and others that call hyperref.
+%%% Package ordering is very relevant here
+%% Luis: Do not call hyperref explicitly, since:
+% it will clash with pdfcomment when using tagging. 
+% instead, load pdfcomment and then configure the necessary options
+%%%\usepackage[hidelinks,pdfdisplaydoctitle=true]{hyperref} % if not loading \pdfcomment
+%%% pdfcomment: call before hyperref (otherwise Warning: unknown key luatex of module 'hyp / setup' set to '')
+\usepackage{pdfcomment} %% provides command \pdftooltip
+  %%%\newcommand{\pdftooltip}[2]{#1}     % if not loading \pdfcomment
+  %% customdriver=hgeneric-testphase,luatex
+\hypersetup{pdfencoding=auto} %% See other hypersetup configs in pdfproperties.sty
+\usepackage{bookmark} % to support \bookmarksetup{open=true} in 04-format-page-styles.tex
+\usepackage{soul}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Table formatting
+\usepackage{tabularx} %allows automatic line wrapping in cells of tables
+\usepackage{booktabs}
+\let\mc\multicolumn
+\usepackage{longtable}
+\usepackage{float}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Text formatting
+%%% \usepackage[hidelinks, pdfdisplaydoctitle=true]{hyperref}
+\hfuzz=1pt % Ignore overfull hbox warnings if the overhang is less than 1pt
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage{tcolorbox}
+\usepackage{varwidth}
+
+% https://tex.stackexchange.com/questions/461186/how-to-use-lineno-with-amsmath-align
+\usepackage[edtable,mathlines]{lineno} % allows \linenumbers; the options determine some environments where to include line numbers
+%\renewcommand{\linenumberfont}{\scriptsize\rmfamily}
+\iftoggle{draft}{\linenumbers}{}  %%% LB: need to merge this with my better code for line numbers inside environments
+
+%%% See file cmds-diverse.tex for commands that allow conditional turning line numbers on and off
+\newcommand{\providesetbool}[2]{\providebool{#1}\setbool{#1}{#2}}
+% boolShowLineNumbers: `true' to show line numbers throughout the document
+\providebool{boolShowLineNumbers}
+\iftoggle{draft}{\setbool{boolShowLineNumbers}{true}}{\setbool{boolShowLineNumbers}{false}}
+%\setbool{boolShowLineNumbers}{false}  %%% to remove all line numbers
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Section formatting
+\usepackage{titlesec}
+\usepackage[titletoc]{appendix}
+\setcounter{secnumdepth}{4}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Formatting of lists
+\usepackage{enumitem}         % to control spacing between bullets/numbered lists
+\SetEnumitemKey{nospace}{topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=0pt}
+\usepackage{multicol}
+
+\usepackage{secdot}
+
+%% Note: The package tocloft clashes with testphase=phaseIII tagging, messing up the hyperlinks in the TOC/LOT/LOF
+%% A workaround is / will eventually be coded in 04-format-lists.tex. Alternatively, compile with testphase=phaseIII
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Toggle okaytocloft: determining whether or not to load the package \tocloft
+%%% NOTE: THIS ONLY MATTERS IF USING \DocumentMetadata{testphase=phase-III} instead of ...phase-II 
+
+%%% Still in July 2024, tocloft/\@starttoc clashes with the condition {lualatex 2023, test-phase=phase-III}
+%%% Will eventually be resolved: https://github.com/latex3/tagging-project/issues/74
+%%% So the toggle okaytocloft is used to define:
+  % whether or not to load the tocloft package (in nist-template/02-packages.tex)
+  % whether or not to have a workaround formatting of lists of contents in 04-format-lists.tex
+  % how the author may define additional lists of contents (e.g., "list of requirements")
+\newtoggle{okaytocloft}
+%\togglefalse{okaytocloft}
+\toggletrue{okaytocloft}  %% Uncomment this if using tagging option testphase=phaseII, or otherwise nonetheless wanting to try tocloft (in that case check the result in TOC entries).
+%%% The author should also be aware of this toggle in case of defining a new list (e.g., list of requirements)
+\iftoggle{okaytocloft}{\usepackage{tocloft}}{\usepackage{titletoc}}
+
+
+\usepackage{parskip}  %% parskip needs to be loaded after tocloft
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% for reference list formatting
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[numbers,sort&compress]{natbib} % format bibliography 
+%%% TO-do: enable biblatex, based on the toggle use_biblatex
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% for caption formatting
+\usepackage{caption} % required for Figure labels
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% if using an index
+\usepackage{imakeidx}
+\makeindex[columns=1, title=Index, intoc]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Other packages of possible utility
+%% https://tex.stackexchange.com/questions/4386/defining-starred-versions-of-commands-macro
+\usepackage{suffix}  %% allows simple syntax for defining starred versions of commands
+%%\WithSuffix\newcommand\foo*{blahblah}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% USE IN SP 1900 PUBLICATIONS TO PUT SERIES NAME ON COVER PAGE
+% \usepackage[letterspace=475]{microtype}
+
+\usepackage{datetime} %% paths for figures
+\graphicspath{{images/}{images/crossmark-logos/}{images/gov-logos/}}
+
+%%%%%% Commands and abbreviations
+%
+
+%%%%%%%%% lINE NUMBERS
+%%% the following code defines useful commands to conditionally turning linenumbering on or off. THis is especially useful when using line numbering inside special environments that require explicit use of \internallinenumbers
+
+%\newcommand{\setlinenumbermargin}[1]{\ifbool{boolShowLineNumbers}{\renewcommand{\thelinenumber}{\invis{\arabic{linenumber}}\hspace*{#1}}}{}} %to be used inside local context, e.g., within \begingroup...\endgroup
+\newcommand{\setlinenumbermargin}[1]{\ifbool{boolShowLineNumbers}{\renewcommand{\thelinenumber}{\arabic{linenumber}\hspace*{#1}}}{}} %to be used inside local context, e.g., within \begingroup...\endgroup
+\newcommand{\SLNM}[1]{\setlinenumbermargin{#1}}
+\newcommand{\conditionalinternallinenumbers}{\ifbool{boolShowLineNumbers}{\internallinenumbers}{}}
+\newcommand{\CIL}[1][0pt]{\setlinenumbermargin{#1}\conditionalinternallinenumbers}
+
+\providecommand{\invis}[1]{#1}
+\ifbool{boolShowLineNumbers}{\linenumbers\renewcommand{\thelinenumber}{\invis{\arabic{linenumber}}}}{\renewcommand{\thelinenumber}{}}
+
+
+%%%%%%%%% Useful commands/abbreviations
+\newcommand{\subtab}[2][c]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\newcommand{\restoline}[1]{\resizebox{\textwidth}{!}{#1}}
+\newcommand{\loosen}{\looseness=-1}
+\let\tops\texorpdfstring
+\newcommand{\topspdftooltip}[2]{\tops{\pdftooltip{#1}{#2}}{#1}}
+
+%%% LB: commands to conditionally include input (e.g., control line-breaks, spaces, etc)
+%% For example, usable to automatically print only the info of defined authors
+%\usepackage{ifthen} % called in main file, to allow boolean-flag definitions in preamble-toggle.tex
+\newcommand{\ifNotEmpty}[2]{\ifthenelse{\equal{}{#1}}{}{#2}}
+\newcommand{\ifNotEmptyPrepend}[2]{\ifthenelse{\equal{}{#1}}{}{#2#1}}
+\newcommand{\ifNotEmptyAppend}[2]{\ifthenelse{\equal{}{#1}}{}{#1#2}}
+\newcommand{\ifNotEmptyPrependAppend}[3]{\ifthenelse{\equal{}{#1}}{}{#2#1#3}}
+
+\newcommand{\ifdefPrepend}[2]{\ifdef{#1}{#2#1}{}}
+\newcommand{\ifdefUse}[1]{\ifdef{#1}{#1}{}}
+
+%%%%%%%%% Temporary commands related to headers
+\newcommand{\orcidToUrl}[1]{https:/orcid.org/#1}
+\newcommand{\orcidHyperref}[1]{\href{\orcidToUrl{#1}}{#1}}
+
+\def\mytoday{\the\year-\twodigits{\the\month}-\twodigits{\the\day}}  %%% e.g., used in internalDraftHeadText
+
+
+
+
+%%%%%%%%%%%% Some commands for Colors
+\definecolor{dgreen}{rgb}{0, 0.5, 0}
+\definecolor{darkblue}{rgb}{0, 0, .5}
+
+\newcommand{\red}[1]{{\color[rgb]{1,0,0}{}#1}}
+\newcommand{\blue}[1]{{\color[rgb]{0,0,1}{#1}}}
+\newcommand{\dblue}[1]{{\color[rgb]{0,0,.75}{#1}}}
+\newcommand{\green}[1]{{\color[rgb]{0,1,0}{#1}}}
+\newcommand{\dgreen}[1]{{\color[rgb]{0,.5,0}{#1}}}
+%\newcommand{\orange}[1]{{\color[rgb]{.5,.5,0}{#1}}}
+\newcommand{\orange}[1]{{\color{orange}{#1}}}
+\newcommand{\brown}[1]{{\color{brown}{#1}}}
+\newcommand{\purple}[1]{{\color{purple}{#1}}}
+
+
+
+%%%%%%%%% HYPER-REFERENCING AND FORMATTING
+\newcommand{\refalg}[1]{Algorithm~\hyperref[{#1}]{\ref{#1}}}		% Algorithm~\ref{#1} ... or abbreviate as Alg.~\ref{#1}
+\newcommand{\refapp}[1]{Appendix~\hyperref[{#1}]{\ref{#1}}}		% Appendix~\ref{#1}
+
+
+%%% If authors want, they can us Fig., Sec., Alg. (as long as it's consistent throught the document)
+\renewcommand{\figurename}{Figure}
+\captionsetup{labelfont=bf,labelsep=period,justification=raggedright}   
+
+\newcommand{\reffig}[1]{\figurename~\hyperref[{#1}]{\ref{#1}}}	% Fig.~\ref{#1}
+\newcommand{\reffigure}[1]{Figure~\hyperref[{#1}]{\ref{#1}}}		% Figure~\ref{#1}
+
+\newcommand{\refsec}[1]{Section~\hyperref[{#1}]{\ref{#1}}}		% Section~\ref{#1}
+\newcommand{\refsecs}[2]{Sections~\ref{#1} and~\ref{#2}}
+\newcommand{\reftab}[1]{Table~\hyperref[{#1}]{\ref{#1}}}			% Table~\ref{#1}
+
+%%% Some useful abbreviations
+\newcommand{\tbs}[1]{\textbackslash #1} %
+%%% tag-cmds.tex: File created for commands and configurations related to tagging
+%%% The configurations herein are intended to enable authors to ignore tagging in the rest of the document
+%%% Automatic tagging is progressively improving, as a result of the latex community effort
+%%% https://www.latex-project.org/news/2024/07/08/tagging/
+%%% So this file and its commands may be adapted in the future
+%%% "PDF Accessibiity Checker" (Free): https://pac.pdf-accessibility.org/en --- tag tree (structure view)
+%%% Look further below for the list of default tags accepted by tagpdf
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% [Automatic] TOGGLE 1: tag
+%%% TRUE (will produce a tagged document); FALSE (useful for debugging purposes)
+\newtoggle{tag}\toggletrue{tag}
+%% tagpdf will be loaded if \DocumentMetadata{...} has been called before \documentclass{...}
+%% If tagpdf is not found, then the toggle will automatically be set to false in the next line
+\makeatletter\@ifpackageloaded{tagpdf}{\toggletrue{tag}}{\togglefalse{tag}}\makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% TAGGING (for Accessibility)
+%%% Note: proper tagging is very challenging. This code enables turning it on of off
+%%% (may be useful for debugging), based on the toggle tagpdf (see main compilation file).
+\iftoggle{tag}{%
+    %\usepackage{tagpdf}
+    \tagpdfsetup{tabsorder=structure,interwordspace,activate-all}%
+}{%
+    \providecommand{\tagpdfparaOff}{}\renewcommand{\tagpdfparaOff}{}
+    \providecommand{\tagpdfparaOn}{}\renewcommand{\tagpdfparaOn}{}
+    \providecommand{\tagstructbegin}{}\renewcommand{\tagstructbegin}[1]{}
+    \providecommand{\tagstructend}{}\renewcommand{\tagstructend}{}
+    \providecommand{\tagmcbegin}{}\renewcommand{\tagmcbegin}[1]{}
+    \providecommand{\tagmcend}{}\renewcommand{\tagmcend}{}
+    \providecommand{\tagpdfsetup}{}\renewcommand{\tagpdfsetup}{}
+}
+
+%%% To ensure the enture document is wrapped around a "Document" tag
+\AtBeginDocument{\tagstructbegin{tag=Document}}
+\AtEndDocument{\tagstructend}
+
+
+\newcommand{\simpletag}[2]{\tagstructbegin{tag=#1}\tagmcbegin{tag=#1}#2\tagmcend\tagstructend}
+%%% TAGPDF TIP: \tagpdfparaOn and \tagpdfparaOff are used to turn paragraph tagging on and off 
+\newcommand{\nonparawraptag}[2]{\tagpdfparaOff\simpletag{#1}{#2}\tagpdfparaOn}
+
+\newcommand{\tagprefixforsec}[1]{\tagpdfparaOff\tagstructbegin{tag=#1}\tagmcbegin{tag=#1}}
+\newcommand{\tagsuffixforsec}[1]{\tagmcend\tagstructend\tagpdfparaOn}
+
+%%%%%%%%%%%% Adjust the section, ... commands (and their starred versions)
+
+\titleformat{\section}{\tagprefixforsec{H1}\Large\bfseries}{\thesection.}{0.3em}{}[\tagsuffixforsec]
+\titleformat{\subsection}{\tagprefixforsec{H2}\large\bfseries}{\thesubsection.}{0.3em}{}[\tagsuffixforsec]
+\titleformat{\subsubsection}{\tagprefixforsec{H3}\normalsize\bfseries}{\thesubsubsection.}{0.3em}{}[\tagsuffixforsec]
+\titleformat{\paragraph}{\tagprefixforsec{H4}\normalsize\bfseries}{\theparagraph.}{0.3em}{}[\tagsuffixforsec]
+
+
+\newcommand{\topspdfbookmark}[3][]{\texorpdfstring{\pdfbookmark[{#1}]{#2}{#3}}{#2}}
+
+%%%%%% Versions with corresponding pdfmbookmarks ... to be used in frontmatter
+%%% \tagbkmsection*[level(default is 2)]{title}{label}
+\WithSuffix\newcommand\tagbkmsection*[3][2]{\vskip0pt\phantomsection\section*{\topspdfbookmark[{#1}]{#2}{pdfbkm:#3}#2}\label{#3}}
+%%% \tagbkmsubsection*[level(default is 3)]{title}{label}
+\WithSuffix\newcommand\tagbkmsubsection*[3][3]{\vskip0pt\phantomsection\subsection*{\topspdfbookmark[{#1}]{#2}{pdfbkm:#3}#2}\label{#3}}
+
+
+\newcommand{\tagHeading}[1]{\simpletag{H}{#1}}
+%%% \bkmparagraphheader[pdfbkm level]{header}{label}  %% like \tagbkmsubsection* but doesn't have noticeable vertical spacing
+
+%%% \bkmtagheadinglabel[pdfbkm level(default is 3)]{title}{label}
+%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\tagHeading{\textbf{#1}}\label{#3}\vskip0pt}
+%\newcommand{\bkmtagheadinglabel}[3][3]{\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\tagHeading{\textbf{#2}}\label{#3}\vskip0pt}
+\newcommand{\bkmtagheadinglabel}[3][3]{\vskip0pt\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\textbf{#2}\label{#3}\vskip0pt}
+\newcommand{\bkmtagheadinglabelnosep}[3][3]{\bkmtagheadinglabel[{#1}]{#2}{#3}\vspace{-\parsep}}
+
+%\newcommand{\bkmtagheadinglabel}[3][3]{\tagbkmsubsection*[{#1}]{#2}{#3}}  %% temporary for debugging
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%% Tagging, hyper-referencing, and indexing of Figures, Tables, and Others
+%%% Note that \tagHeading is not wrapped by \tagpdfparaOff ... \tagpdfparaOn
+
+\let\oldincgr\includegraphics
+%%% %\tagpdfparaOff\tagpdfparaOn
+\renewcommand{\includegraphics}[2][]{\simpletag{Figure}{\oldincgr[{#1}]{#2}}}  % \nonparawraptag{
+%\newcommand{\tooltipedincludegraphics}[3][]{\nonparawraptag{\simpletag{Figure}{\pdftooltip{\oldincgr[{#1}]{#2}}{#3}}}}
+\newcommand{\tooltipedincludegraphics}[3][]{\pdftooltip{\includegraphics[{#1}]{#2}}{#3}}
+
+
+%%% \tabcaption: command similar to \caption, but it includes a line number
+\newcommand{\tabcaption}[1]{\centering\CIL\vskip.5em\refstepcounter{table}\addcontentsline{lot}{table}{\hspace*{0em}\tablename\ \thetable. #1}\textbf{\tablename\ \thetable.} #1\vskip0em\nolinenumbers\addtocounter{table}{-1}}
+
+%%% \FIGcaption: command similar to \caption, but it includes a line number
+%%%%%%% To -debug: why having to add -1.5em spacing to get the label "\figurename" in place in the LOF
+\newcommand{\figcaption}[1]{\centering\CIL\vskip.5em\refstepcounter{figure}\addcontentsline{lof}{figure}{\hspace*{0em}\figurename\ \thefigure. #1}\textbf{\figurename\ \thefigure.} #1\vskip0em\nolinenumbers\addtocounter{figure}{-1}}
+
+%% \tagcaptionlabel{caption text}{label}
+%% \newcommand{\tagcaptionlabel}[2]{\tagstructbegin{tag=Caption}\tagmcbegin{tag=Caption}\caption{#1}\tagmcend\label{#2}\tagstructend}
+%% Note: the use of \tagmcbegin{tag=Caption}...\tagmcend would in pdfLaTeX lead to 
+\newcommand{\tagcaptionlabel}[2]{\tagstructbegin{tag=Caption}\caption{#1}\label{#2}\tagstructend}
+
+%%% Hack to overcome inability of using tocloft and titletoc to get automatic hyperlinked captions
+    %%% Commands \tagtabcaptionlabel and \tagfigcaptionlabel for specific captions of Tables and Figures
+    %%% They do not use command \caption, but perform tagging. This avoids various compilation conflicts
+\newcommand{\tagtabcaptionlabel}[2]{\vskip0pt\refstepcounter{table}\tagstructbegin{tag=Caption}%
+    Table~\thetable: #1\label{#2}\tagstructend\addcontentsline{lot}{table}{\hspace*{0em}Table~\thetable. #1}}
+%\newcommand{\tagfigcaptionlabel}[2]{\vskip0pt\refstepcounter{figure}\tagstructbegin{tag=Caption}%
+%    Figure~\thefigure: #1\label{#2}\tagstructend\addcontentsline{lof}{figure}{\hspace*{0em}Figure~\thefigure. #1}}
+\newcommand{\tagfigcaptionlabel}[2]{\vskip0pt\refstepcounter{figure}\tagstructbegin{tag=Caption}%
+    Figure~\thefigure: #1\label{#2}\tagstructend\addcontentsline{lof}{figure}{\makebox[\cftfignumwidth][l]{\figurename~\thefigure.}#1}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Other tagging commands: general heading, includegraphics, caption (for table and figure), par, header, footer
+
+%% \tagpar{simple text} % used wen needing to explicitly tag a particular part of a text
+\newcommand{\tagpar}[2][]{\simpletag{P}{#1}}
+
+
+%%% commands to tag the headers and footers as artifacts
+\newcommand{\tagPageHeader}[1]{\ExplSyntaxOn\tagmcbegin{artifact=pagination/header}#1\tagmcend\ExplSyntaxOff}
+\newcommand{\tagPageFooter}[1]{\ExplSyntaxOn\tagmcbegin{artifact=pagination/footer}#1\tagmcend\ExplSyntaxOff}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Some tagging environments
+
+\newenvironment{tagitemize}{\tagstructbegin{tag=L}\begin{itemize}}{\end{itemize}\tagstructend}
+\newenvironment{tagenumerate}{\tagstructbegin{tag=L}\begin{enumerate}}{\end{enumerate}\tagstructend}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% LIST OF ALL TAGS RECOGNIZED BY DEFAULT BY tagpdf
+
+% Document Structure Tags
+% 
+%     Document: The root element for the entire document.
+%     Part: Represents major divisions within a document.
+%     Art: Used for articles in journals, magazines, etc.
+%     Sect: Generic section tag, can be used for sections within chapters, divisions, etc.
+% 
+% Block-level Structure Tags
+% 
+%     Div: Generic division within a document; less formal than a section.
+%     BlockQuote: For extended quotations.
+%     Caption: For captions of figures, tables, etc.
+%     TOC: Table of contents.
+%     TOCI: Table of contents item.
+%     Index: For the index section.
+%     NonStruct: Non-structured content.
+%     Private: Private tag for application-specific purposes.
+% 
+% Heading and Paragraph Tags
+% 
+%     H: Heading (generic); however, it is more common to use H1, H2, etc.
+%     H1, H2, H3, H4, H5, H6: Headings at various levels.
+%     P: Paragraph.
+% 
+% List Tags
+% 
+%     L: List container.
+%     LI: List item.
+%     Lbl: Label for items in a list.
+%     LBody: Body of a list item.
+% 
+% Table Tags
+% 
+%     Table: For tables.
+%     TR: Table row.
+%     TH: Table header cell.
+%     TD: Table data cell.
+%     THead: Table header.
+%     TBody: Table body.
+%     TFoot: Table footer.
+% 
+% Other Common Tags
+% 
+%     Span: For a span of text.
+%     Quote: For short quotations.
+%     Note: For notes.
+%     Reference: For references to other materials.
+%     BibEntry: Bibliographic entry.
+%     Code: For blocks of code.
+%     Figure: For figures.
+%     Formula: For mathematical formulas.
+%     Form: For forms in the document.
+%     Link: For hyperlinks.
+%     Annot: For annotations.
+
+
+%%%%%% Example code:
+% 
+% \documentclass{article}
+% \usepackage{tagpdf}
+% 
+% \tagpdfsetup{tabsorder=structure,activate-all}
+% 
+% \begin{document}
+% \tagstructbegin{tag=Document}
+%   \tagstructbegin{tag=Sect}
+%     \tagstructbegin{tag=H1}
+%       \tagmcbegin{tag=H1}
+%         \section{Introduction}
+%       \tagmcend
+%     \tagstructend
+%     \tagstructbegin{tag=P}
+%       \tagmcbegin{tag=P}
+%         This is an introductory paragraph.
+%       \tagmcend
+%     \tagstructend
+%   \tagstructend
+% \tagstructend
+% \end{document}
+
+
+% The commands \tagparaOn and \tagparaOff are shortcuts for automatic tagging of paragraphs, which can replace \tagstructbegin{tag=P}\tagmcbegin{tag=P} ... \tagmcend\tagstructend
+
+
+
+
+\newcommand{\wrapInternalFigure}[2][]{%
+\tagpdfparaOff\tagstructbegin{tag=Figure,alt=#1}\tagmcbegin{tag=Figure}%
+#2
+\tagmcend\tagstructend\tagpdfparaOn%
+}
+
+
+\newcommand{\wrapInternalTabular}[2][]{%
+\tagpdfparaOff\tagstructbegin{tag=Table,alt=#1}\tagmcbegin{tag=Table}%
+#2
+\tagmcend\tagstructend\tagpdfparaOn%
+} %
+%%% auth-02-cmds.tex
+
+%% The author can load packages and define new commands in this file
+%% Ensure compatibility with other packages loaded by the nist-template (in pkgs.tex)
+
+
+
+%%% Other possible lists (e.g., list of requirements in SP 800-224), beyond list of figures and list of tables
+\newcommand{\authorOtherLists}{}
+
+ %
+     %% author can edit the content
+%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Hinted Acronyms. 
+%%% For better accessibility, all acronyms (apart when directly preceeded by long version) should be provided with a corresponding pdftooltip
+%%% THe definition uses \pdfttt, which uses \texorpdfstring to ensure that the acronym can also be used in pdf metadata fields
+\newcommand{\pdfttt}[2]{\texorpdfstring{\pdftooltip{#1}{#2}}{#1}}
+
+
+%%%%%%%%%%%% Common institutional/publication acronyms
+\newcommand{\ANSI}{\pdfttt{ANSI}{American National Standards Institute}}
+\newcommand{\FIPS}{\pdfttt{FIPS}{Federal Information Processing Standard}}
+\newcommand{\IETF}{\pdfttt{IETF}{Internet Engineering Task Force}}
+\newcommand{\iDs}{\pdfttt{iDs}{identifiers}}  %%% used in connection with ORCID
+\newcommand{\ipd}{\pdfttt{ipd}{initial public draft}}
+\newcommand{\ITL}{\pdfttt{ITL}{Information Technology Laboratory}}
+\newcommand{\NISO}{\pdfttt{NISO}{National Information Standards Organization}}
+\newcommand{\NIST}{\pdfttt{NIST}{National Institute of Standards and Technology}}
+\newcommand{\OMB}{\pdfttt{ORCID}{Office of Management and Budget}}
+\newcommand{\ORCID}{\pdfttt{ORCID}{Open Researcher and Contributor Identifier}}
+\newcommand{\RFC}{\pdfttt{RFC}{\textbf{R}equest \textbf{f}or \textbf{C}omments}}
+\newcommand{\Rev}{\pdfttt{Rev.}{\textbf{R}evision}}
+\newcommand{\SP}{\pdfttt{SP}{Special Publication}}
+
+
+%%%%%%%%%%%% Formats
+\newcommand{\DOCX}{\pdfttt{DOCX}{document file XML}}
+\newcommand{\PDF}{\pdfttt{PDF}{Portable Document Format}}
+\newcommand{\HTML}{\pdfttt{HTML}{HyperText Markup Language}}
+\newcommand{\UTF}{\pdfttt{UTF}{Unicode Transformation Format}}
+\newcommand{\XML}{\pdfttt{XML}{Extensible Markup Language}}
+
+
+
+%%%%%%%%%%%% For disambiguation from other commands, some acronyms command name being the acronym
+\newcommand{\MarylandInitials}{\pdfttt{MD}{Maryland}}
+\newcommand{\UnitedStatesDottedInitials}{\pdfttt{U.S.}{United States}}
+\newcommand{\dottedAcroUSCode}{\pdfttt{U.S.C}{United States Code}}
+
+\newcommand{\acroDOI}{\pdfttt{DOI}{Document Object Identifier}}
+
+
+%%%%%%%%%%%% Common technical acronyms
+\newcommand{\AES}{\pdfttt{AES}{Advanced Encryption Standard}}
+
+\newcommand{\CAVP}{\pdfttt{CAVP}{Cryptographic Algorithm Validation Program}}
+\newcommand{\CMAC}{\pdfttt{CMAC}{cipher-based \MAC}}
+\newcommand{\CMVP}{\pdfttt{CMVP}{Cryptographic Module Validation Program}}
+\newcommand{\CR}{\pdfttt{CR}{Collision Resistance}}
+
+\newcommand{\DRBG}{\pdfttt{DRBG}{Deterministic Random Bit Generators}}
+
+\newcommand{\EF}{\pdfttt{EF}{Existential Forgeability}}
+
+\newcommand{\HMAC}{\pdfttt{HMAC}{Keyed-Hash Message Authentication Code}}
+
+\newcommand{\IG}{\pdfttt{IG}{Implementation Guidance}}
+
+\newcommand{\Keccak}{\pdfttt{Keccak}{A cryptographic function ...}}   %%% used as building block or various other primitives
+\newcommand{\KECCAK}{\pdfttt{Keccak}{A cryptographic function ...}}   %%% used as building block or various other primitives
+\newcommand{\KMAC}{\pdfttt{KMAC}{Keccak-based \MAC}}
+
+\newcommand{\MAC}{\pdfttt{MAC}{Message Authentication Code}}
+\newcommand{\MD}{\pdfttt{MD}{Merkle--Damg\aa rd}}
+
+\newcommand{\PBKDF}{\pdfttt{PBKDF}{Password-based key derivation function}}
+
+\newcommand{\OID}{\pdfttt{OID}{Object IDentifier}}
+\newcommand{\OIDs}{\pdfttt{OIDs}{Object IDentifiers}}
+
+\newcommand{\PRF}{\pdfttt{PRF}{Pseudorandom function}}
+\newcommand{\PRP}{\pdfttt{PRP}{Pseudorandom permutation}}
+
+\newcommand{\SHA}{\pdfttt{SHA}{\textbf{S}ecure \textbf{h}ash \textbf{a}lgorithm}}
+\newcommand{\SHAKE}{\pdfttt{SHAKE}{\textbf{S}ecure \textbf{h}ash \textbf{a}lgorithm with \textbf{KE}CCAK}} 
+
+\newcommand{\UF}{\pdfttt{UF}{Universal Forgeability}}
+
+\newcommand{\XOF}{\pdfttt{XOF}{E\textbf{x}tendable \textbf{o}utput \textbf{f}unction}}
+\newcommand{\XOR}{\pdfttt{XOR}{E\textbf{x}clusive \textbf{OR}}}
+ 
+%%%%%% Formatting
+%
+%%% LuisB 2024-Apr-29--May-06 explanation: 
+
+%%% The package tocloft allows easy configuration of many formatting parameters of the TOC, LOF and LOT.
+%%% However, still as of July 2024, when using tagging option testphase=phase-III with lualatex 2024 
+%%% the loading of tocloft prevents the entries in these lists (TOC, LOF, LOT) from being hyperlinked.
+%%% See related warning "Package tocloft Warning: @starttoc has already been redefined
+%%% The issue does not occur if compiling with version 2022, or with pdflatex, or with phase-II
+
+
+
+%%% NOTE: The following code is experimental, and most of it will be removed from the official revised template
+
+
+%%% Workaround GOAL: format TOC+LOF+LOT based on titletoc, without tocloft, to enable
+%%% hyperlinks in the TOC+LOT+LOF, when compiling with lualatex 2023 with option phase-II
+
+%%% Status: when the toggle okaytocloft (defined in preamble-1-toggles.tex) is set to false, the entries 
+%%% in TOC+LOT+LOF are formatted with \titlecontents from titletoc, while preserving automatic hyperlinks. 
+%%% However, the code does not yet properly handle creation of new lists.
+%%% Note: some LOT+LOF entries might be being handled by other customized code in tag-cmds.tex, when not
+%%% using \caption and instead using \tagcaption, or \tagtabcationlabel and \tagfigcationlabel.
+
+%%% 0th STEP: Format the titles of each list of contents
+%%% 1ST STEP: For interoperability/readability, the code defines the exact same variables as tocloft
+%%% 2ND STEP: Some generic conditional variables
+%%% 3RD STEP: Configure the needed variables (use values as provided in template based on tocloft)
+%%% 4TH STEP: (only for titletoc) Apply the formatting to TOC+LOF+LOT, using the command \titlecontents.
+
+%%% This file also updates the command \appendix, to ensure that its toc section entries are prefixed with Appendix
+
+%%% If (in a future release of tagpdf) the interference with tocloft is resolved, then one may directly 
+%%% use tocloft, by simply doing \toggletrue{okaytocloft}, and/or delete all code related to the false case.
+
+%%% The definition of a new list type should be done in premable-2-author-cmds.tex
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 0th STEP
+%%% Some commands that can be called independently of tocloft and titletoc
+
+\setcounter{tocdepth}{4}
+%%%%%% Format the titles of each list of contents (TOC, LOF, LOT, ...), possibly including pdfbookmarks
+\newcommand{\listbkm}[2]{#1}
+\iftoggle{okaytocloft}{%%%%%% IF OKAY TO LOAD TOCLOFT
+    \renewcommand{\listbkm}[2]{\tops{\pdfbookmark[3]{#1}{bkm:#2}#1}{#1}}
+}{%%%%%% IF NOT OKAY TO LOAD TOCLOFT
+    \renewcommand{\listbkm}[2]{\tops{\pdfbookmark[3]{#1}{bkm:#2}\hfill\Large\bfseries #1\hfill}{#1}}
+}
+
+\AtBeginDocument{
+    \renewcommand{\contentsname}{\listbkm{Table of Contents}{toc}}
+    \renewcommand{\listfigurename}{\listbkm{List of Figures}{lof}}
+    \renewcommand{\listtablename}{\listbkm{List of Tables}{lot}}
+}
+
+
+% Adjusting the formatting of the List of Figures title
+%%% \makeatletter\patchcmd{\@starttoc}{\contentsname}{\centering\Large\bfseries\contentsname}{}{}\makeatother
+%\renewcommand{\cfttoctitlefont}{\bfseries\Large}
+%\renewcommand{\cftlottitlefont}{\bfseries\Large}
+%\renewcommand{\cftloftitlefont}{\bfseries\Large}
+
+\providecommand{\newsetlength}[2]{\newlength{#1}\setlength{#1}{#2}}
+
+
+%%% The Toggle okaytocloft is defined in preambe-1-toggles.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 1ST STEP
+% \listbkm: auxi command to abbreviate code that adds a pdf bookmark to each list of content
+
+
+\iftoggle{okaytocloft}{
+    %%% \makeatletter\GenericError{\space\space\space\@gobble}{Branch with tocloft \#1.}{Further explanation in the code.}\makeatother
+}{%%%%%% IF NOT OKAY TO LOAD TOCLOFT
+%%%\makeatletter\newcommand{\cftdotfill}[1]{\leaders\hbox{$\m@th\mkern#1mu.\mkern#1mu$}\hfill}\makeatother
+%%%\newcommand{\cftdotfill}[1]{\leaders\hbox to #1mm{\hss.\hss}\hfill}
+%\newlength{\cftdotsep}\setlength{\cftdotsep}{4.5pt}
+
+\newsetlength{\cftdotsep}{4.5pt} % Default value, adjust as needed
+\newcommand{\cftdotfill}[1]{\leaders\hbox to #1{\hss.\hss}\hfill}
+
+%%% Sections
+\newsetlength{\cftbeforesecskip}{6pt}
+\newcommand{\cftsecfont}{\normalsize\bfseries}
+\newsetlength{\cftsecindent}{0em}
+\newcommand{\cftsecpresnum}{}
+\newsetlength{\cftsecnumwidth}{2.3em}
+\newcommand{\cftsecaftersnum}{.}
+\newcommand{\cftsecaftersnumb}{}
+\newcommand{\cftsecdotsep}{\cftdotsep}
+\newcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}} % Leaders for sections
+\newcommand{\cftsecpagefont}{\normalsize}
+\newcommand{\cftsecafterpnum}{} % Text after the page number
+
+
+%%% Subsections
+\newcommand{\cftsubsecfont}{\normalsize}
+\newcommand{\cftsubsecpagefont}{\normalsize}
+\newsetlength{\cftbeforesubsecskip}{6pt}
+\newsetlength{\cftsubsecindent}{1em}  % Indentation from the left margin for subsections
+\newsetlength{\cftsubsecnumwidth}{3.0em}  % Width of the number box for subsections
+\newcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}  % Leaders for subsections
+\newcommand{\cftsubsecpresnum}{}
+\newcommand{\cftsubsecaftersnum}{.}
+
+%%% Subsubsections
+\newcommand{\cftsubsubsecfont}{\normalsize}
+\newcommand{\cftsubsubsecpagefont}{\normalsize}
+\newsetlength{\cftbeforesubsubsecskip}{6pt}
+\newsetlength{\cftsubsubsecindent}{2.7em}  % Additional indentation for subsubsections
+\newsetlength{\cftsubsubsecnumwidth}{3.2em}  % Width of the number box for subsubsections
+\newcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}  % Leaders for subsubsections
+\newcommand{\cftsubsubsecpresnum}{}
+\newcommand{\cftsubsubsecaftersnum}{.}
+
+%%% Paragraphs
+\newcommand{\cftparafont}{\normalsize}
+\newcommand{\cftparapagefont}{\normalsize}
+\newsetlength{\cftbeforeparaskip}{6pt}
+\newsetlength{\cftparaindent}{5.1em}  % Further indentation for paragraphs
+\newsetlength{\cftparanumwidth}{4.0em}  % Width of the number box for paragraphs
+\newcommand{\cftparaleader}{\cftdotfill{\cftdotsep}}  % Assuming \cftdotfill is defined
+\newcommand{\cftparapresnum}{}
+\newcommand{\cftparaaftersnum}{.}
+
+
+% Figures
+\newcommand{\cftfigfont}{\normalsize}
+\newcommand{\cftfigpagefont}{\normalsize}
+\newsetlength{\cftfigindent}{0em}  % No additional indent for figures
+\newsetlength{\cftbeforefigskip}{6pt}
+\newcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}  % Using the same dot fill for consistency
+\newcommand{\cftfigpresnum}{\figurename\ }
+%% \newsetlength{\cftfignumwidth}{3.0em}  % Width of the number box for figures
+\newsetlength{\cftfignumwidth}{\widthof{\cftfigpresnum}}\addtolength{\cftfignumwidth}{1em}
+\newcommand{\cftfigaftersnum}{.}
+\newsetlength{\cftbeforeloftitleskip}{1.5em}   %% LB: better separation between lists
+
+% Tables
+\newcommand{\cfttabfont}{\normalsize}
+\newcommand{\cfttabpagefont}{\normalsize}
+\newsetlength{\cfttabindent}{0em}  % No additional indent for tables
+\newsetlength{\cftbeforetabskip}{6pt}   %%% LB: to make it consistent with spacing between subsections
+\newsetlength{\cfttabnumwidth}{3.0em}  % Width of the number box for tables
+\newcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
+\newcommand{\cfttabpresnum}{\tablename\ }
+\newcommand{\cfttabaftersnum}{.}
+\newsetlength{\cftbeforelottitleskip}{1.5em}   %% LB: better separation between lists
+
+}
+%%%%%% END OF 1ST STEP
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 2ND STEP
+%%%%%% Load the package that will help confugure the formatting of the TPC, LOF, LOT
+
+
+\iftoggle{okaytocloft}{%
+    % If it's okay to load the package tocloft
+    %%\usepackage{tocloft}
+    %%%%%% tocloft-style Variables for TOC
+
+    %\makeatletter\GenericError{\space\space\space\@gobble}{Branch with tocloft \#2.}{Further explanation in the code.}\makeatother
+    
+    \renewcommand{\cfttoctitlefont}{\bfseries\Large}
+    \renewcommand{\cftloftitlefont}{\bfseries\Large}
+    \renewcommand{\cftlottitlefont}{\bfseries\Large}
+
+    \newcommand{\changeTocConfigs}[1]{#1}
+    \newcommand{\changeLofConfigs}[1]{#1}
+    %\newcommand{\changeLotConfigs}[2]{\renewcommand{#1}{#2}}
+}{
+    % If NOT okay to load the package tocloft
+    %\usepackage{titletoc}
+    \newcommand{\changeTocConfigs}[1]{\addtocontents{toc}{\protect #1}}
+    \newcommand{\changeLofConfigs}[1]{\addtocontents{lof}{\protect #1}}
+    %\newcommand{\changeLotConfigs}[2]{\addtocontents{lot}{\protect\renewcommand{\protect #1}{#2}}}
+}
+%%%%%% END OF 2ND STEP
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 3RD STEP
+%%%%%%%%%%%% Regardless of okaytocloft, I can now safely tweak the parameters provided in the template, 
+         %%% since even if tocloft has not been loaded, I have defined all variables
+%%%%%% Format the TOC (Table of Contents)
+
+
+%%% For sections
+\renewcommand{\cftsecpagefont}{\normalsize}
+\renewcommand{\cftsecindent}{0em}
+\renewcommand{\cftsecfont}{\normalsize\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand\cftbeforesecskip{10pt}   %% 6   %%% LB: Should be bigger between section than between subsections
+
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{12pt}
+
+
+%%% For subsections
+\renewcommand{\cftsubsecfont}{\normalsize}
+\renewcommand{\cftsubsecindent}{1em}
+\renewcommand{\cftsubsecpagefont}{\normalsize}
+\renewcommand\cftbeforesubsecskip{6pt}
+\renewcommand{\cftsubsecaftersnum}{.}
+\setlength{\cftsubsecnumwidth}{20pt}
+
+%%% For subsubsections
+\renewcommand{\cftsubsubsecfont}{\normalsize}
+\renewcommand{\cftsubsubsecindent}{2.7em}
+\renewcommand{\cftsubsubsecpagefont}{\normalsize}
+\renewcommand{\cftbeforesubsubsecskip}{6pt}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\setlength{\cftsubsubsecnumwidth}{29pt}
+
+%%% For paragraphs
+\renewcommand{\cftparafont}{\normalsize}
+\renewcommand{\cftparaindent}{5.1em}
+\renewcommand{\cftparapagefont}{\normalsize}
+%%%\renewcommand{\cftparaindent}{...}
+\renewcommand{\cftbeforeparaskip}{6pt}
+%%%\renewcommand{\cftparapresnum}{}
+\renewcommand{\cftparaaftersnum}{.}
+\setlength{\cftparanumwidth}{38pt}
+%%%\renewcommand{\cftparaleader}{\cftdotfill{\cftdotsep}}
+
+
+%%%%%% Format the LOF (list of figures)
+\addtolength{\cftbeforeloftitleskip}{2em}   %% LB: better separation between lists
+\renewcommand{\figurename}{Figure}
+\renewcommand{\cftbeforefigskip}{6pt}   %%% LB: to make it consistent with vertical spacing between subsections entries
+\renewcommand{\cftfigfont}{\normalsize}
+\renewcommand{\cftfigpagefont}{\normalsize}
+\renewcommand{\cftfigindent}{0em}
+\renewcommand{\cftfigpresnum}{\figurename\ }
+\setlength{\cftfignumwidth}{\widthof{\cftfigpresnum}}\addtolength{\cftfignumwidth}{1.5em}
+\renewcommand{\cftfigaftersnum}{.}
+%%%\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
+
+
+
+%%%%%% Format the LOT (list of tables)
+\addtolength{\cftbeforelottitleskip}{2em}   %% LB: better separation between lists
+\renewcommand{\cfttabfont}{\normalsize}
+\renewcommand{\cfttabpagefont}{\normalsize}
+\renewcommand{\cfttabindent}{0em}
+\renewcommand{\cftbeforetabskip}{6pt}   %%% LB: to make it consistent with spacing between subsections
+%\renewcommand{\cfttabnumwidth}{1em}
+\renewcommand{\cfttabpresnum}{\tablename\ }
+\setlength{\cfttabnumwidth}{\widthof{\cfttabpresnum}}\addtolength{\cfttabnumwidth}{1.5em}
+\renewcommand{\cfttabaftersnum}{.}
+%%%\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
+
+
+%%%%%% END OF 3RD STEP
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 4TH STEP
+%%%%%% Configure the LOT+LOF+LOT using \titlecontents{...} (i.e,. without needing tocloft)
+
+%\newtoggle{true}\toggletrue{true}
+
+\iftoggle{okaytocloft}{}{%%%%%% IF NOT OKAY TO LOAD TOCLOFT
+%%% Then I will directly redefine the formatting
+
+%%%\titlecontents{<entry-type>}[<left>]{<above-code>}{<numbered-entry-format>}{<numberless-entry-format>}{<filler-page-format>}
+
+%\let\oldlabel\label
+%\renewcommand{\label}[1]{\oldlabel{#1}\def\toclabel{#1}}  % Defines and stores the current label
+
+%%% Note the difference between \contentslabel{cftXnumwidth} and \thecontentslabel
+
+% Applying Titletoc settings for SECTION in the TOC
+ \titlecontents{section}
+  [\cftsecindent] % Indentation from the left margin
+  {\cftsecfont\vspace{\cftbeforesecskip}}
+  {\cftsecpresnum\thecontentslabel\cftsecaftersnum\hspace{.5em}}
+  {} %\hspace{-\cftsecnumwidth}
+  {\cftsecleader\cftsecpagefont\contentspage}
+  %%%{\cftsecleader\hyperlink{\toclabel}{\cftsecpagefont\contentspage}}
+  %%% \hyperlink{section.\thecontentslabel}{\cftsecpagefont\contentspage}
+
+% Applying Titletoc settings for SUBSECTION in the TOC
+\titlecontents{subsection}
+  [\cftsubsecindent] % Indent of subsections, adjust if needed
+  {\cftsubsecfont\vspace{\cftbeforesubsecskip}}
+  {\cftsubsecpresnum\thecontentslabel\cftsubsecaftersnum\hspace{.5em}}
+  {\hspace{-\cftsubsecnumwidth}}
+  {\cftsecleader\cftsubsecpagefont\contentspage}
+
+
+% Applying Titletoc settings for SUBSUBSECTION in the TOC
+\titlecontents{subsubsection}
+  [\cftsubsubsecindent]  % Indentation from the left margin
+  {\cftsubsubsecfont\vspace{\cftbeforesubsubsecskip}}  % Font and space above the entry
+  {\cftsubsubsecpresnum\thecontentslabel\cftsubsubsecaftersnum\hspace{.5em}}  % Numbered entry format
+  {\hspace{-\cftsubsubsecnumwidth}}  % Format for unnumbered entries
+  {\cftsubsubsecleader\cftsubsubsecpagefont\contentspage}  % Filler and page number
+
+\titlecontents{paragraph}
+  [\cftparaindent]  % Indentation from the left margin
+  {\cftparafont\vspace{\cftbeforeparaskip}}  % Font and space above the entry
+  {\cftparapresnum\thecontentslabel\cftparaaftersnum\hspace{.5em}}  % Numbered entry format
+  {\hspace{-\cftparanumwidth}}  % Adjusting for unnumbered entries to align
+  {\cftparaleader\cftparapagefont\contentspage}  % Filler and page number
+
+% Applying settings to the LOF
+\titlecontents{figure}
+  [\cftfigindent] % Indentation from the left margin
+  {\cftfigfont\vspace{\cftbeforefigskip}} % Font and space above the entry
+  {\cftfigpresnum\thecontentslabel\cftfigaftersnum\hspace{.5em}}   %%% \cftfigpresnum
+  {} % {\hspace{-\cftfignumwidth}}  % Space adjustment for unnumbered tables (like when using custom command not calling caption)
+  {\cftfigleader\cftfigpagefont\contentspage}
+
+% Applying settings to the LOT
+\titlecontents{table}
+  [\cfttabindent] % Indentation from the left margin
+  {\cfttabfont\vspace{\cftbeforetabskip}}
+  {\cfttabpresnum\thecontentslabel\cfttabaftersnum\hspace{.5em}}  %%% Table
+  {}% {\hspace{-\cfttabnumwidth}} % Space adjustment for unnumbered tables (like when using custom command not calling caption)
+  {\cfttableader\cfttabpagefont\contentspage}
+
+}
+%%%%%% END OF 4TH STEP
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Custom command to ensure that other user-defined lists (e.g., \listRequirements will also be added below toc+lot+lof
+\providecommand{\authorOtherLists}{} %%% Empty, if not previously defined in preamble-2-author-cmds.tex
+%%% If need be, it should be updated in premable-2-author-cmds.tex, with other created
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
+%%%%%%%%%%%%%%%%%%%%%%%%%%   \Appendix
+%%%%%% (Re)defining the command \appendix, to make "Appendix " show only in appendix sections (but not in subsections)
+%\providecommand{\appendix}{}
+\let\oldAppendix\appendix
+\renewcommand{\appendix}{
+    \oldAppendix
+    \renewcommand{\appendixname}{Appendix}
+    %% \addtocontents{toc}... required to enable change of the toc forrmatting in the middle of the document
+    \iftoggle{okaytocloft}{\addtocontents{toc}{\protect\setlength{\protect\cftsecnumwidth}{\widthof{\appendixname\hspace{1.5em}}}}}{}
+    % LB Note: without tocloft, toc entry for section is already good, from \titlecontents{section}[...]{...}{}{...}{...} with empty 4th argument
+    \renewcommand{\thesection}{\appendixname~\Alph{section}} % Prefixed with Appendix; upper-case letter index 
+    \renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}} % Remove prefix appendix
+    \setcounter{section}{0} % Reset section counter to start with A
+}
+
+\renewenvironment{appendices}{%
+\newpage\appendix  %% \appendix is redefined/customized in page-styles.tex
+\tagpdfparaOff \tagstructbegin{tag=Sect}
+\renewcommand{\cftsecnumwidth}{20em}\renewcommand{\cftsecindent}{5em} % Indentation for section entries
+}{%
+\tagstructend
+} %end of Sect}
+
+
+
+ %
+   %% deal with tocloft issue
+%
+
+%%% to-do: make it conditional of toggle use_biblatex
+
+%%% currently, this assumes that natbib is being used instead of biblatex
+\renewcommand{\bibsection}{}
+\setlength{\bibsep}{0.0pt}
+\AtBeginDocument{\bibliographystyle{nist-template/techpubs}} %
+  %% handling references, with natbib or biblatex
+%
+%%% LB 2024: file defining various useful page styles, and all related code
+% firstCover, secondCover, authorityPages, frontmatterAfterCovers, mainmatter
+
+% Do not change this page's content. The content fields are filled in preamble-2-metadata.tex.
+% A temporary header in the first cover is possible for internal version, during PUb development.
+% This is controlled by command \internalDraftHeadText defined in preamble-2-metadata.tex,
+% only showing if the boolean boolShowInternalDraftHeader (defined in preamble-1-toggles.tex) is true.
+
+
+% The toggle IS_APPROVED_FOR_PUB controls some of the elements in the header of the 1st cover
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Command to include (or not) the CrossMark logo
+
+\newtoggle{show_crossmark_logo} %% whether to include a hyperlinked crossmark logo in the publication
+\iftoggle{IS_APPROVED_FOR_PUB}{\toggletrue{show_crossmark_logo}}{\togglefalse{show_crossmark_logo}}
+
+\newcommand{\logocross}{}   %%% will be used in covers.tex
+\iftoggle{show_crossmark_logo}{
+\renewcommand{\logocross}{\smash{\makebox[0pt][r]{\raisebox{.495in}{\href{https://crossmark.crossref.org/dialog/?doi=\simpleDOI}{\includegraphics[width=.9in,alt={Crossmark Logo: Check for Updates}]{CROSSMARK-logo-square-grays.pdf}}}\hspace*{.22in}}}
+%%% \iftoggle{show_template_annotations}{\vspace*{-4em}\pdfcomment{The hyperlinked crossmark logo ``Check for Updates'' should only be included in the document version to be published.\textCR The inclusion of the logo is controlled by the toggle ``show\_crossmark\_logo''}\vspace*{4em}}{}
+}}{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% LB: the code allows headers with multiple lines, using \subtab[l]{...} or \subtab[r]{...}
+        % the environment tabular will create a new line for each \\
+        % LB 2022-08-29: some edits for flexible resolution of an accessibility issue (when compiling with DocumentaMetadata)
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% DEFINE HEADERS AND FOOTERS  (Initial definitions without tagging)
+
+\newcommand{\leftHeaderAnchorForAccessibility}{} %redefine if required for accessibility
+%% Note: \pubnumber, \DraftStageHdr, \pubmonth and \pubyear are defined in preamble-2-metadata.tex
+\newcommand{\myHeaderLeftOrig}{{\footnotesize\subtab[l]{\pubnumber\iftoggle{draft}{~\DraftStageHdr}{}\\\pubmonth~\pubyear}}}
+\newcommand{\myHeaderLeft}{\myHeaderLeftOrig\leftHeaderAnchorForAccessibility}
+%% Note: \ShortTitleOne, \ShortTitleTwo are defined in preamble-2-metadata.tex
+\newcommand{\myHeaderRight}{{\footnotesize\subtab[r]{\ShortTitleOne\\\ifNotEmpty{\ShortTitleTwo}{\ShortTitleTwo}{~}}}}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% BOOL 3: boolShowInternalDraftHeader
+\newbool{boolShowInternalDraftHeader}
+
+%%% \newcommand{\internalDraftHeadText}{[Internal draft (ongoing work) \today]} %% to be changed in preamble-4-metadata.tex
+%%% Note: \internalDraftHeadText can be edited in auth03-metadata.tex
+\iftoggle{IS_APPROVED_FOR_PUB}{%
+    \setbool{boolShowInternalDraftHeader}{false}}{
+    \setbool{boolShowInternalDraftHeader}{true}
+}
+\newcommand{\tmpHeader}{}
+\ifbool{boolShowInternalDraftHeader}{\renewcommand{\tmpHeader}{\normalsize\internalDraftHeadText}}{}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%% Auxiliary commands
+
+\newcommand{\pageStyleEmpty}{
+    \fancyhf{}  %%% Removes all definitions of the header and footer (excepte the automatic horizontal line)
+    \renewcommand{\headrulewidth}{0pt}  %removes the default horizontal line in the header
+}
+
+%%% Note the use of \tagPageHeader{...} for tagging purposes
+\newcommand{\pageStyleAddHeader}{
+    \fancyhead[l]{\tagPageHeader{\myHeaderLeft}}
+    \fancyhead[r]{\tagPageHeader{\myHeaderRight}}
+}
+
+
+%% Invisible content, to enable use of accsupp package's environment \BeginAccSupp...\\EndAccSupp
+\providecommand{\invis}[1]{#1}
+%%% \renewcommand{\invis}[1]{\BeginAccSupp{ActualText=}#1\EndAccSupp{}}
+%% \selectableinvisible: the input needs to be text
+%\def\invdot{\makebox[0pt][l]{\smash{\resizebox{.01pt}{!}{\color{white}.}}}}  %% An invisible dot
+%\newcommand{\selectableinvisible}[1]{\BeginAccSupp{ActualText={#1}}\invdot\EndAccSupp{}}
+%\newcommand{\ghostsubtab}[1]{\smash{\makebox[0pt][l]{\subtab{#1}}}}
+
+%%% \mypagenumber: allows for possible formatting of the page number counter
+\providecommand{\mypagenumber}{\invis{\thepage}}
+
+
+%%% Note the use of \tagPageFooter{...} for tagging purposes
+\newcommand{\pageStyleAddFooter}{
+    \fancyfoot[c]{\tagPageFooter{\mypagenumber}}
+}
+
+\newcommand{\pageStyleHeadersAndFooter}{\pageStyleEmpty\pageStyleAddHeader\pageStyleAddFooter}
+\fancypagestyle{headersandpagenumber}{\pageStyleHeadersAndFooter}
+
+%%%%%%%%%%%%%%%%%%%%%%%% General formatting
+%% \headheight is manually adjustable, to resolve "Package fancyhdr Warning: \headheight is too small"
+\setlength{\headheight}{39.3pt} % The default with lualatex is 39pt, but when using pdflatex or carlito it can go up to 39.3
+\fancyheadoffset{0pt} %%%LB: Adjusts the horizontal spacing for headers
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%% DEFINE THE ACTUAL PAGE STYLES
+
+%%%%%%%%%%%% Page style for First Cover
+% firstcover: optional headers: crossmark logo, or internal-draft header
+% virtual pagenumbering in Alph mode
+%%% \providecommand{\tmpHeaderInFirstCover}{} %% might have been defined elsewhere
+
+%%% \fancypagestyle{firstcover}{\renewcommand{\headrulewidth}{0pt}\fancyhf{}\fancyhead[r]{\tagPageHeader{\tmpHeader}}} 
+%%%\fancypagestyle{firstCover}{\pagenumbering{Alph}\pageStyleEmpty\fancyhead[r]{\ifblank{\tmpHeaderInFirstCover}{}{\tagPageHeader{\tmpHeaderInFirstCover}}}} 
+
+%% \pagenumbering{Alph}
+\fancypagestyle{firstCover}{\pageStyleEmpty\protect\ifblank{\tmpHeader}{}{\fancyhead[r]{\tmpHeader}}\renewcommand{\headrulewidth}{0pt}}
+
+%%%%%%%%%%%% Page style for Second Cover
+% secondcover: no header; no footer; virtual pagenumbering in Alph mode
+%%% \pagenumbering{Alph}
+\fancypagestyle{secondCover}{\pageStyleEmpty}
+
+%%%%%%%%%%%% Other covers? (not needed)
+%%% \fancypagestyle{othercovers}{\renewcommand{\headrulewidth}{0pt}\fancyhf{}}
+
+
+%%%%%%%%%%%% Plain Style specifically for TOC+LOT+LOF pages
+%% LB: For some reason, I/m not being able to change the 2nd-and-onward pages of the toc+lot+lof pages to use a pagestyle different from plain. Thus, I'll simply copy to the "plain" style the style I want: 
+\fancypagestyle{plain}{\pageStyleHeadersAndFooter}  %%% \pagestyle{headersandpagenumber}
+\AtBeginDocument{\addtocontents{toc}{\protect\thispagestyle{headersandpagenumber}\protect\pagestyle{headersandpagenumber}}}
+
+%%%%%%%%%%%% Page style for Authority+contacts pages (before the roman-numbered pages of the frontmatter)
+% authoritypages: has headers; no footer; virtual pagenumbering remains in Alph
+%%% \pagenumbering{Alph}
+\fancypagestyle{authorityPages}{\pageStyleEmpty\pageStyleAddHeader}
+
+%%%%%%%%%%%% Page style for Frontmatter starting with the Abstract page
+% frontmatteraftercovers: has header; has footer with page number in roman
+\fancypagestyle{frontmatterAfterCovers}{\pagenumbering{roman}\pageStyleHeadersAndFooter}
+
+%%%%%%%%%%%% Page style for Main matter
+% mainmatter: header with pubid//date and title; footer with page number in roman
+\fancypagestyle{mainmatter}{\pagenumbering{arabic}\pageStyleAddHeader\pageStyleAddFooter\bookmarksetup{open=true}}
+ 
+%%%%%% Content and metadata
+%
+%%% Move here all metadata that the author should edit
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Publication Metadata
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% \pubseriescode: affects several template-internal variables (e.g., \pubseries, \pubseriesType)
+\newcommand{\pubSeriesCode}{SP800}
+%\newcommand{\pubSeriesCode}{SP800}
+
+%% Check the list below, with elements "\pubSeriesCode: \pubseries", to decide which \pubSeriesCode to choose
+
+%% NistPubTemplate: [Choose one pub Series from List]    %  Choose this one, if this the actual NIST Pubs template
+%% TrustRespAI: Trustworthy and Responsible AI    %
+%% AdvManu: Advanced Manufacturing Series         %
+%% DataCollInst: Data Collection Instruments      %
+%% EconBrief: Economic Analysis Brief             %
+%% GCR: Grant/Contractor Report         %
+%% Handbook:	Handbook                             %
+%% InteragencyReport:  Interagency Report         %
+%% InternalReport:     Internal Report            %
+%% SP250:   Special Publication 250               %
+%% SP260:   Special Publication 260               %
+%% SP500:   Special Publication 500               %
+%% SP800:   Special Publication 800               %
+%% SP1200:  Special Publication 1200              %
+%% SP1500:  Special Publication 1500              %
+%% SP1900:  Special Publication 1900              %
+%% SP2000:  Special Publication 2000              %
+%% SP2100:  Special Publication 2100              %
+%% SP2200:  Special Publication 2200              %
+%% TechNote:	Technical Note                    %
+%% TechTransferBrief:  Technology Transfer Brief  %
+%% VotingTechSeries:	Voting Technology Series  %
+%% HelpIncentProdSemiAmer:  Creating Helpful Incentives to Produce Semiconductors for America
+%% NatStandRefDataS:	National Standard Reference Data Series
+
+%%% LB TO-DO: add code to return error if \pubseriescode is not recognized
+
+% To-do: get list of differenciated disclaimers and other optional sections for the frontmatter.
+% Identify which elements are optional of mandatory
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% TOGGLE: is_sp800   
+%%% REplace this by a generic string command \pubseriescode: ... InteragencyRep, InternalRep, SP250, SP260, ..., SP2220, TechNote, TechTransfBrief, VotingTech. For now, simply ignore this command unless this is an SP800 or IR publication:
+%%% \newtoggle{is_sp800}\togglefalse{is_sp800}
+
+[# if options.publication_identifier #]
+    \newcommand{\pubnumberSimple}{[-options.publication_identifier-]}   % simple version, without tooltip commands, to use for automatic email subject
+    \newcommand{\pubnumber}{[-options.publication_identifier-]} % Same as \pubnumberSimple, but may include tooltips, e.g., \NISTIR\ 8124C \ipd, \SP\ 800-224, \FIPS\ 203
+[# else #]
+    \newcommand{\pubnumberSimple}{NIST SP 800-XXX}   % simple version, without tooltip commands, to use for automatic email subject
+    \newcommand{\pubnumber}{NIST SP 800-XXX} % Same as \pubnumberSimple, but may include tooltips, e.g., \NISTIR\ 8124C \ipd, \SP\ 800-224, \FIPS\ 203
+[# endif #]
+
+%%% Document object identifier (DOI). Do not define command \DOI, as it's often used by biblio 
+\newcommand{\simpleDOI}{[-doc.doi-]} %% simple DOI
+
+%%% The following three commands are automatic
+\newcommand{\urlDOI}{https://doi.org/\simpleDOI} %% (non-hypoerlinked) URL that leads to the DOI
+\newcommand{\hypDOI}{\href{\urlDOI}{\simpleDOI}} %% hyperlinked DOI (without HTPPS)
+\newcommand{\hypUrlDOI}{\url{\urlDOI}} %% hyperlinked DOI URL
+
+\newcommand{\pubmonth}{Month}
+\newcommand{\pubyear}{Year}
+\newcommand{\erratadate}{MM-DD-YYYY}  %%% if applicable (not yet integrated into template)
+
+
+\newcommand{\pubtitle}{[-doc.title-]}
+
+[# if doc.subtitle #]
+    \newcommand{\pubsubtitle}{[-doc.subtitle-]} 
+[# else #]
+    \newcommand{\pubsubtitle}{} % leave empty if no subtitle %
+[# endif #]
+
+% Set the ShortTitle values, for the page header
+\newcommand{\ShortTitleOne}{[-doc.short_title-]}
+[# if options.short_title_two #]
+    \newcommand{\ShortTitleTwo}{[-options.short_title_two-]}
+[# else #]
+    \newcommand{\ShortTitleTwo}{}
+[# endif #]
+
+%\newcommand{\draftstage}{Draft Stage} % Draft Stage is REQUIRED for drafts/preprints; Draft stages are listed in the NIST Publication Identifier guidance: https://www.nist.gov/nist-research-library/nist-technical-series-publications-author-instructions#pubid   %
+\newcommand{\draftstage}{}  %%% used in the header!? check page-styles.tex
+\newcommand{\DraftStageHdr}{}  %%% To appear in the left top header in front of hte pubid
+
+%%% Optional header only for internal development versions
+[# if options.internal_header_text #]
+    \newcommand{\internalDraftHeadText}{\red{[-options.internal_header_text-]}} 
+[# else #]
+    \newcommand{\internalDraftHeadText}{} 
+[# endif #]
+
+\newcommand{\commentstart}{MMMM DD, 20YY} % Drafts: comment period start date
+\newcommand{\commentend}{Month DD, 20YY} % Drafts: comment period end date
+\newcommand{\pubemail}{nistir-8214C-comments@nist.gov} % Use existing or new NIST Group Distribution List email (or an @list.nist.gov email). Do not use an individual person's email.
+
+%%% \contactNistOrgUnit: used in file nist-template/05-fm-covers
+% fill with "Division, Lab" (extended text; will appear as address for public comments)
+%%% To-do: consider giving option to submit only by email
+\def\contactNistOrgUnit{Computer Security Division, Information Technology Laboratory}
+
+\def\authoroneAffiliation{}  % to appear in acks
+
+
+
+
+\def\authorone{Author Name 1}
+\def\authoroneOrcid{0000-0002-1825-0097}
+\def\authoroneAffiliation{1, 2}  % to appear in acks
+\def\authoroneAffilClarification{FGR}  % to appear in acks
+\def\authoroneNoteForAcks{}  % to appear in acks
+
+\def\authortwo{Author Name 2}
+\def\authortwoOrcid{0000-0002-1825-0097} % to appear in list of ORCID's
+\def\authortwoNoteForAcks{}  % to appear in acks
+
+\def\authorthree{Author Name 3} % author name % make empty if non-existent
+\def\authorthreeOrcid{} % to appear in list of ORCID's % make empty if non-existent
+\def\authorthreeNoteForAcks{}  % to appear in acks % make empty if non-existent
+
+\def\authorfour{Author Name 4} % author name % make empty if non-existent
+\def\authorfourOrcid{0000-0002-1825-0097} % to appear in list of ORCID's % make empty if non-existent
+\def\authorfourNoteForAcks{}     % to appear in acks % make empty if non-existent
+
+\def\authorfive{Author Name 5} % author name % make empty if non-existent
+\def\authorfiveOrcid{}    % to appear in list of ORCID's % make empty if non-existent
+\def\authorfiveNoteForAcks{}     % to appear in acks % make empty if non-existent
+
+\def\authorsix{Author Name 6}      % author name
+\def\authorsixOrcid{} % to appear in list of ORCID's
+\def\authorsixNoteForAcks{}  % to appear in acks
+
+\def\authorseven{Author Name 7}      % author name
+\def\authorsevenOrcid{} % to appear in list of ORCID's
+\def\authorsevenNoteForAcks{}  % to appear in acks
+
+\def\authoreight{Author Name 8}      % author name
+\def\authoreightOrcid{} % to appear in list of ORCID's
+\def\authoreightNoteForAcks{}  % to appear in acks
+
+\def\authornine{Author Name 9}      % author name
+\def\authornineOrcid{} % to appear in list of ORCID's
+\def\authornineNoteForAcks{}  % to appear in acks
+
+\newcommand{\keywords}{REQUIRED. Alphabetize, separate keywords with a semicolon, and end with a period.}
+\newcommand{\publang}{English} %If translation, change to correct language%
+
+\newcommand{\authorlist}{Author 1, Author 2, Author 3, Author 4, Author 5, Author 6, Author 7, Author 8, Author 9} % Format author name as: Last name First Initial Middle Initial (e.g., Miller KM)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Author Order and Grouping. Always identify the primary author/creator first (s/he does not have to be a NIST author). 
+% For publications with multiple authors, group authors by their organizational affiliation.
+% The organizational groupings and the names within each grouping should generally be ordered by decreasing level of contribution.
+% For non-NIST authors, list their city and state below their organization name.
+% For NIST authors, include the Division and Laboratory names (but do not include their city and state).
+
+%%%%%%%%%%%% Blocks of affiliation (with multiple authors)
+\newcommand{\FirstAffiliationBlockAuthors}{\authorone\\\authortwo\\\authorthree\\\authorfour\\\authorfive}
+\newcommand{\FirstAffiliationBlockTwoLines}{Office of XXXX\\First Operating Unit} % to print in italic
+
+\newcommand{\SecondAffiliationBlockAuthors}{\authorfive\\\authorsix\\\authorseven}
+\newcommand{\SecondAffiliationBlockTwoLines}{Office of YYYY\\Second Operating Unit} % to print in italic
+
+\newcommand{\ThirdAffiliationBlockAuthors}{\authoreight\\\authornine}
+\newcommand{\ThirdAffiliationBlockTwoLines}{Office of ZZZZ\\Third Operating Unit} % to print in italic
+
+\newcommand{\FourthAffiliationBlockAuthors}{}   %%% If empty, it will not be printed
+\newcommand{\FourthAffiliationBlockTwoLines}{}
+
+\newcommand{\FifthAffiliationBlockAuthors}{}   %%% If empty, it will not be printed
+\newcommand{\FifthAffiliationBlockTwoLines}{}
+
+
+%%% \combineAuthorsAndAffils: gatheres the authors of one affil, and the affil description
+\newcommand{\combineAuthorsAndAffils}[2]{{\large\ifNotEmptyPrependAppend{#1}{}{{\vskip6pt\large\itshape#2\vskip18pt}}}}
+
+%% Command defining the tagged box structure for a block of authors with the same affiliation
+\newcommand{\boxForAuthorAffilsColumn}[1]{
+    \tagpdfparaOff\begin{varwidth}[t]{\textwidth}\begin{flushright}\large #1
+    \end{flushright}\end{varwidth}\tagpdfparaOn
+}
+
+%% Insert here the author/affiliation blocks that will appear in the left column
+\newcommand{\columnOfAuthorsAffilsLeftSide}{\boxForAuthorAffilsColumn{
+    \combineAuthorsAndAffils{\FirstAffiliationBlockAuthors}{\FirstAffiliationBlockTwoLines}%
+    }}
+
+%% Insert here the author/affiliation blocks that will appear in the right-side column
+\newcommand{\columnOfAuthorsAffilsRightSide}{\boxForAuthorAffilsColumn{
+    \combineAuthorsAndAffils{\SecondAffiliationBlockAuthors}{\SecondAffiliationBlockTwoLines}%
+    \combineAuthorsAndAffils{\ThirdAffiliationBlockAuthors}{\ThirdAffiliationBlockTwoLines}%
+    }
+}
+
+
+%%% Check manually that the columns fit both in the same line. 
+%%% If all blocks fit in a single column, then put them all in the right-side columns
+\newcommand{\fullBlockOfAuthorsAffils}{
+    \hfill\columnOfAuthorsAffilsLeftSide\hfill\columnOfAuthorsAffilsRightSide
+    }
+ %
+           %% author can edit the content
+
+%% 04-format-series.tex requires \pubSeriesCode defined in auth03-metadata.tex
+%
+%%% File for code that differentiates the formatting across
+  % NIST-Pubs series (see command \pubSeriesCode in auth03-metadata.tex)
+
+
+%%% DEFINE COMMAND \pubseries based on \pubSeriesCode
+
+% \pubseries (DEFAULT value): will shows error msg if \pubSeriesCode is not appropriately set
+\def\pubseries{{\small\red{[ERROR: UNRECOGNIZED value \textbackslash\pubSeriesCode\ for \textbackslash pubSeriesCode]}}}
+
+
+\newcommand{\ifEqualDefPubSeries}[2]{\ifthenelse{\equal{\pubSeriesCode}{#1}}{\def\pubseries{#2}}{}}
+\ifEqualDefPubSeries{NistPubTemplate}{[Choose one pub Series from list]}  % if this is the actual template
+\ifEqualDefPubSeries{TrustRespAI}{Trustworthy and Responsible AI}
+\ifEqualDefPubSeries{AdvManu}{Advanced Manufacturing Series}
+\ifEqualDefPubSeries{HelpIncentProdSemiAmer}{Creating Helpful Incentives to Produce Semiconductors for America}
+\ifEqualDefPubSeries{DataCollInst}{Data Collection Instruments}
+\ifEqualDefPubSeries{EconBrief}{Economic Analysis Brief}
+\ifEqualDefPubSeries{GCR}{Grant/Contractor Report}
+\ifEqualDefPubSeries{Handbook}{Handbook}
+\ifEqualDefPubSeries{InteragencyReport}{Interagency Report}
+\ifEqualDefPubSeries{InternalReport}{Internal Report}
+\ifEqualDefPubSeries{NatStandRefDataS}{National Standard Reference Data Series}
+\ifEqualDefPubSeries{SP250}{Special Publication 250}
+\ifEqualDefPubSeries{SP260}{Special Publication 260}
+\ifEqualDefPubSeries{SP500}{Special Publication 500}
+\ifEqualDefPubSeries{SP800}{Special Publication 800}
+\ifEqualDefPubSeries{SP1200}{Special Publication 1200}
+\ifEqualDefPubSeries{SP1500}{Special Publication 1500}
+\ifEqualDefPubSeries{SP1900}{Special Publication 1900}
+\ifEqualDefPubSeries{SP2000}{Special Publication 2000}
+\ifEqualDefPubSeries{SP2100}{Special Publication 2100}
+\ifEqualDefPubSeries{SP2200}{Special Publication 2200}
+\ifEqualDefPubSeries{TechNote}{Technical Note}
+\ifEqualDefPubSeries{TechTransferBrief}{Technology Transfer Brief}
+\ifEqualDefPubSeries{VotingTechSeries}{Voting Technology Series}
+
+
+
+% {NIST-Pub-Template}   %% artificial series meant just for the present document. For example, it may show how several elements in the frontmatter depend on the series to be selected.
+
+% {Trustworthy and Responsible AI}
+% {Advanced Manufacturing Series}
+% {Creating Helpful Incentives to Produce Semiconductors for America}
+% {Data Collection Instruments}
+% {Economic Analysis Brief}
+% {Grant/Contractor Report}
+% {Handbook}
+% {Interagency Report}
+% {Internal Report}
+% {National Construction Safety Team Act Reports}
+% {National Construction Safety Team Grant/Contract Reports}
+% {National Standard Reference Data Series}
+% {National Windstorm Impact Reduction Program}
+% {National Windstorm Impact Reduction Program Grant/Contractor Reports}
+% {Research Brief}
+% {Special Publication}
+% {Special Publication 250}
+        %\begin{minipage}{0.3\textwidth}
+            %\includegraphics[width=\linewidth]{IMAGE.png}
+        %\end{minipage}%
+% {Special Publication 260}
+% {Special Publication 500}
+% {Special Publication 1200}
+% {Special Publication 1500}
+% {Special Publication 1900}
+    %\hrule 
+    %\vspace{-5pt}
+        %\begin{center}
+            %\Large{C\hspace{7pt}Y\hspace{7pt}B\hspace{7pt}E\hspace{7pt}R\hspace{7pt}-\hspace{7pt}P\hspace{7pt}H\hspace{7pt}Y\hspace{7pt}S\hspace{7pt}I\hspace{7pt}C\hspace{7pt}A\hspace{7pt}L\hspace{25pt}S\hspace{7pt}Y\hspace{7pt}S\hspace{7pt}T\hspace{7pt}E\hspace{7pt}M\hspace{7pt}S}\\
+        %\end{center}
+    %\vspace{-5pt} 
+    %\hrule
+% {Special Publication 2000}
+% {Special Publication 2100}
+% {Special Publication 2200}
+% {Special Publication 2300}
+% {Technical Note}
+% {Technology Transfer Brief}
+% {Voting Technology Series}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% EXTENDED DISCLAIMER (to be placed after the generic equipment disclaimer)
+%% \extendDisclaimerAfterEquipement
+%% Defined below with the aid of \defExtDiscPerSeriesCode
+
+\def\extendDisclaimerAfterEquipement{}  %%% The default value is empty
+
+\newcommand{\defExtDiscPerSeriesCode}[2]{\ifthenelse{\equal{\pubSeriesCode}{#1}}{\def\extendDisclaimerAfterEquipement{#2}}{}}
+%%% Make sure the 1st argument matches one of the valid values of \pubSeriesCode
+
+%%% PubNistTemplate: 
+\defExtDiscPerSeriesCode{PubNistTemplate}{Some \NIST\ Publication Series (e.g., DCI, GCR, IR, SP) are required to show an additional disclaimer afte the NIST generic template about equipment.}
+
+%%% GCR (Grant/Contractor Report): 
+\defExtDiscPerSeriesCode{GCR}{This publication was produced as part of contract \red{<contract number>} with the National Institute of Standards and Technology. The contents of this publication do not necessarily reflect the views or policies of the National Institute of Standards and Technology or the \US\ Government.}
+
+%%% DCI: Data Collection Instruments
+\defExtDiscPerSeriesCode{DCI}{The \NIST\ Data Collection Instruments series include questionnaires or survey instruments, interview guides, and other structured means of collecting data. Some of these instruments are designed for human subjects research focused on households, social institutions, and businesses. The instruments are approved by both \NIST\ Institutional Review Board (IRB) and OMB/Paperwork Reduction Act.}
+
+%%% SP800: Special Publication 800
+\defExtDiscPerSeriesCode{SP800}{There may be references in this publication to other publications currently under development by NIST in accordance with its assigned statutory responsibilities. The information in this publication, including concepts and methodologies, may be used by federal agencies even before the completion of such companion publications. Thus, until each publication is completed, current requirements, guidelines, and procedures, where they exist, remain operative. For planning and transition purposes, federal agencies may wish to closely follow the development of these new publications by \NIST.
+
+Organizations are encouraged to review all draft publications during public comment periods and provide feedback to \NIST. Many \NIST\ cybersecurity publications, other than the ones noted above, are available at \href{https://csrc.nist.gov/publications}{https://csrc.nist.gov/publications}
+}
+
+
+%%% SP1200: Special Publication 1200
+\defExtDiscPerSeriesCode{SP1200}{Publications in the \SP\ 1200 subseries include written procedural methods in the design and implementation of experiments that ensure successful replication of results by others. Publications may include detailed procedures, lists of required equipment and instruments, information on safety precautions, the calculation of results and reporting standards.}
+
+%%% SP1500: Special Publication 1500
+\defExtDiscPerSeriesCode{SP1500}{Publications in the \SP\ 1500 subseries are intended to capture external perspectives related to \NIST\ standards, measurement, and testing-related efforts. These external perspectives can come from industry, academia, government, and others. These reports are intended to document external perspectives and do not represent official \NIST\ positions. The opinions, recommendations, findings, and conclusions in this publication do not necessarily reflect the views or policies of \NIST\ or the United States Government.}
+
+%%% SP2000: Special Publication 2000
+\defExtDiscPerSeriesCode{SP2000}{Publications in the \SP\ 2000 subseries provide detailed descriptions of important activities and features related to the use and harmonization of standards and conformity assessment in the United States and globally. The publications include reports, guidelines, and other information resources on key concepts, activities, features, and other specific topics regarding coordination of standards and use of conformity assessment impacting both international and \UnitedStatesDottedInitials\ trade.}
+
+%%% SP2100: Special Publication 2100
+\defExtDiscPerSeriesCode{SP2100}{Publications in the \SP\ 2100 subseries are proceedings from conferences organized predominately by \NIST\ scientific and technical staff. These proceedings are published as a single document that includes all abstracts or extended abstracts accepted by the conference organizers. This publication may include external perspectives from industry, academia, government, and others. The opinions, recommendations, findings, and conclusions in this publication do not necessarily reflect the views or policies of \NIST\ or the United States Government.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% EXTENDED DISCLAIMER (to be placed after the initial disclaimers, and under a Authority heading)
+%% \authorityTextInFm
+%% Defined below with the aid of \defExtDiscPerSeriesCode
+
+\def\authorityTextInFrontmatter{}  %%% The default value is empty
+
+\newcommand{\defAuthorityText}[2]{\ifthenelse{\equal{\pubSeriesCode}{#1}}{\def\authorityTextInFrontmatter{#2}}{}}
+
+
+\defAuthorityText{SP800}{
+    This publication has been developed by \NIST\ in accordance with its statutory responsibilities under the Federal Information Security Modernization Act (FISMA) of 2014, 44 \dottedAcroUSCode\  § 3551 et seq., Public Law (P.L.) 113-283. \NIST\ is responsible for developing information security standards and guidelines, including minimum requirements for federal information systems, but such standards and guidelines shall not apply to national security systems without the express approval of appropriate federal officials exercising policy authority over such systems. This guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130.
+
+    Nothing in this publication should be taken to contradict the standards and guidelines made mandatory and binding on federal agencies by the Secretary of Commerce under statutory authority. Nor should these guidelines be interpreted as altering or superseding the existing authorities of the Secretary of Commerce, Director of the \OMB, or any other federal official.  This publication may be used by nongovernmental organizations on a voluntary basis and is not subject to copyright in the United States. Attribution would, however, be appreciated by \NIST.
+}
+
+
+
+
+%%% toggle show_template_annotations: whether to show annotations to explain some components of the template. These should not be present in the final version of the document
+\newtoggle{show_template_annotations}
+% \toggletrue{show_template_annotations}  %% for example show a popup annotation saying that the crossmark logo should only appear in versions approved by the library
+\togglefalse{show_template_annotations} %
+  %% for eventual differentiation across pub series'
+
+%
+%%% auth04-frontmatter.tex
+%%% Move here all author-defined paragraphs that belong in the frontmatter:
+
+%%% MANDATORY: 
+% Abstract: \ pubabstract %
+
+[# if parts.abstract #]
+\newcommand{\pubabstract}{[-parts.abstract-]}
+[# else #]
+\newcommand{\pubabstract}{ABSTRACT MISSING}
+[# endif #]
+
+%%% OPTIONAL: 
+% Contributions: \textAuthorContributions
+% Foreword: \textForeword
+% Preface: \textPreface
+% Acknowledgments: \textAcknowledgmentsToOthers  % note that self-acks are instead filled in auth02-metadata.tex
+% Note to Reviewers: \textNoteToReviewers
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Author Contributions
+[# if parts.author_contributions #]
+    \newcommand{[-parts.author_contributions-]}
+[# else #]
+    \newcommand{\textAuthorContributions}{}
+[# endif #]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Foreword
+[# if parts.foreword #]
+    \newcommand{\textForeword}{[-parts.foreword-]}
+[# else #]
+    \newcommand{\textForeword}{} 
+[# endif #]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Preface
+[# if parts.preface #]
+    \newcommand{\textPreface}{[-parts.preface-]}
+[# else #]
+    \newcommand{\textPreface}{} 
+[# endif #]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% Acknowledgments
+[# if parts.acknowledgments #]
+    \newcommand{\textAcknowledgmentsToOthers}{[-parts.acknowledgments-]}
+[# else #]
+    \newcommand{\textAcknowledgmentsToOthers}{}
+[# endif #]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% NOTE TO THE REVIEWERS [in final version] / Readers [in Draft version]
+[# if parts.note_to_reviewers #]
+    \newcommand{\textNoteToReviewers}{[-parts.note_to_reviewers-]}
+[# else #]
+    \newcommand{\textNoteToReviewers}{}
+[# endif #]
+
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   	PDF PROPERTIES
+% Sometimes the title information does not automatically show in the PDF
+% So if this check fails you may still need to add it in Adobe Acrobat.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\hypersetup{
+colorlinks = true,
+urlcolor ={blue},
+citecolor = {.},
+linkcolor = {blue},
+%anchorcolor = {blue},
+filecolor = {.},
+menucolor = {.},
+runcolor = {.},
+pdftitle={\pubtitle},
+pdfsubject={\pubabstract},
+pdfauthor={\authorlist},
+pdfkeywords={\keywords},
+pdflang={\publang},
+allcolors = blue
+}
+ %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% File with various official texts to be used in the frontmatter of the document
+%% See other official paragraphs in 04-format-series.tex
+%% Do not change
+
+%%% LB note: the disclaimer says "are identified". What if they are not? Should it be "may be identified", instead of "are"?
+\newcommand{\disclaimerEquipment}{%
+    Certain equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by \NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.
+    }
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\textReportsCST}{%%% Reports on Computer Systems Technology
+The Information Technology Laboratory (ITL) at the National Institute of Standards and Technology (NIST) promotes the \UnitedStatesDottedInitials\ economy and public welfare by providing technical leadership for the Nation’s measurement and standards infrastructure. \ITL\ develops tests, test methods, reference data, proof of concept implementations, and technical analyses to advance the development and productive use of information technology. \ITL’s responsibilities include the development of management, administrative, technical, and physical standards and guidelines for the cost-effective security and privacy of other than national security-related information in federal information systems. 
+\iftoggle{is_sp800}{The Special Publication 800-series reports on \ITL’s research, guidelines, and outreach efforts in information system security, and its collaborative activities with industry, government, and academic organizations.}{}
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% [CPP] Intellectual Property Statements
+% This section contains the default, ITL-approved text used for the call for patent claims (in drafts) and patent disclosure notice (in final). The latter has two options, depending on whether any patent claims were received by NIST.
+%%% DO NOT EDIT
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\callforpatentclaims}{%
+    This public review includes a call for information on essential patent claims (claims whose use would be required for compliance with the guidance or requirements in this Information Technology Laboratory (ITL) draft publication). Such guidance and/or requirements may be directly stated in this \ITL\ Publication or by reference to another publication. This call also includes disclosure, where known, of the existence of pending U.S. or foreign patent applications relating to this \ITL\ draft publication and of any relevant unexpired U.S. or foreign patents.
+    
+    \ITL\ may require from the patent holder, or a party authorized to make assurances on its behalf, in written or electronic form, either:
+
+        \begin{enumerate}
+            \item assurance in the form of a general disclaimer to the effect that such party does not hold and does not currently intend holding any essential patent claim(s); or
+            \item assurance that a license to such essential patent claim(s) will be made available to applicants desiring to utilize the license for the purpose of complying with the guidance or requirements in this \ITL\ draft publication either:
+            \begin{enumerate}
+                \item under reasonable terms and conditions that are demonstrably free of any unfair discrimination; or
+                \item without compensation and under reasonable terms and conditions that are demonstrably free of any unfair discrimination.
+            \end{enumerate}
+        \end{enumerate} 
+
+
+    Such assurance shall indicate that the patent holder (or third party authorized to make assurances on its behalf) will include in any documents transferring ownership of patents subject to the assurance, provisions sufficient to ensure that the commitments in the assurance are binding on the transferee, and that the transferee will similarly include appropriate provisions in the event of future transfers with the goal of binding each successor-in-interest.
+
+    The assurance shall also indicate that it is intended to be binding on successors-in-interest regardless of whether such provisions are included in the relevant transfer documents.
+
+    Such statements should be addressed to: {\href{mailto:\pubemail}{\pubemail}}
+    
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\nopatentclaimsreceived}{
+    NOTICE: \ITL\ has requested that holders of patent claims whose use may be required for compliance with the guidance or requirements of this publication disclose such patent claims to \ITL. However, holders of patents are not obligated to respond to \ITL\ calls for patents and \ITL\ has not undertaken a patent search in order to identify which, if any, patents may apply to this publication.
+
+    As of the date of publication and following call(s) for the identification of patent claims whose use may be required for compliance with the guidance or requirements of this publication, no such patent claims have been identified to \ITL. 
+
+    No representation is made or implied by \ITL\ that licenses are not required to avoid patent infringement in the use of this publication.
+
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\patentclaimsreceived}{
+    NOTICE: The Information Technology Laboratory (ITL) has requested that holders of patent claims whose use may be required for compliance with the guidance or requirements of this publication disclose such patent claims to \ITL. However, holders of patents are not obligated to respond to \ITL\ calls for patents and \ITL\ has not undertaken a patent search in order to identify which, if any, patents may apply to this publication.
+    
+    Following the \ITL\ call for the identification of patent claims whose use may be required for compliance with the guidance or requirements of this publication, notice of one or more such claims has been received.
+    
+    By publication, no position is taken by \ITL\ with respect to the validity or scope of any patent claim or of any rights in connection therewith. The known patent holder(s) has (have), however, provided to \NIST\ a letter of assurance stating either (1) a general disclaimer to the effect that it does (they do) not hold and does (do) not currently intend holding any essential patent claim(s), or (2) that it (they) will negotiate royalty-free or royalty-bearing licenses with other parties on a demonstrably nondiscriminatory basis with reasonable terms and conditions.
+    
+    Details may be obtained from {\href{mailto:\pubemail}{\pubemail}}.
+    
+    No representation is made or implied that this is the only license that may be required to avoid patent infringement in the use of this publication.   
+} 
+
+%% Ensure that the document begins with the covers and remaining frontmatter
+\AtBeginDocument{%%
+    %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% The first three pages are REQUIRED and must contain the info displayed here, at a minimum.
+%%% 1st cover: pubid, title, [subtitle], simple list of authors, free of change, NIST logo
+%%% 2nd cover: pubid, title, [subtitle], blocks author-affiliation, date, DOC logo, authority
+%%% Authority page: disclaimers, series, pub history, how to cite, orcids, contact, comments
+
+% Additional artwork may be included in the covers (e.g., official project/conference logo, etc.).
+
+%%% Each page style is defined in pagestyles.tex
+\pagenumbering{Alph}
+\begin{titlepage}
+\pdfbookmark[1]{Frontmatter}{pdfbkm:frontmatter}%
+\pdfbookmark[2]{\pubnumber~(Cover)}{pdfbkm:cover}%
+\thispagestyle{firstCover} % page style for the first cover
+%\tagstructbegin{tag=Sect}\tagstructend
+
+\begin{flushright}
+\tagpdfparaOff   %%%%%% TAGPDF TIP - use \tagstructbegin \tagmcbegin \tagmcend \tagstructend around section headings
+\logocross\hfill\LARGE\tagHeading{\textbf{\NIST\ \pubseries}}\\
+\tagHeading{\textbf{\pubnumber}}
+
+\vfill %\vspace{12pt}
+\Huge\tagHeading{\textbf{\pubtitle}}\\[.2em]
+\ifNotEmpty{\pubsubtitle}{\Large\tagHeading{{\itshape\pubsubtitle}}}
+
+\tagpdfparaOn % Include below if this is a draft % [CPP] added draft toggle
+\ifNotEmpty{\draftstage}{\iftoggle{draft}{\vspace{12pt}{\Large\draftstage}\\\vspace{12pt}}{}}{}
+%%%
+%%%%%% Authors - automated based on metadata in preamble.tex
+\vfill\large 
+\ifNotEmptyAppend{\authorone}{\\}
+\ifNotEmptyAppend{\authortwo}{\\}
+\ifNotEmptyAppend{\authorthree}{\\}
+\ifNotEmptyAppend{\authorfour}{\\}
+\ifNotEmptyAppend{\authorfive}{\\}
+\ifNotEmptyAppend{\authorsix}{\\}
+\ifNotEmptyAppend{\authorseven}{\\}
+\ifNotEmptyAppend{\authoreight}{\\}
+\ifNotEmptyAppend{\authornine}{\\}
+%%%%%% The DOI is automated based on metadata in preamble.tex	
+\vfill\vfill\normalsize 
+This publication is available free of charge from:
+\\\hypUrlDOI\\
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%  NIST LOGO: keep as-is. The cover page can include additional visual elements. 
+   %%%  Commercial logos are not permitted. NIST program logos are permitted. 
+   %%%  Other agency logos are permitted if interagency report.
+\vfill\def\textNISTlogo{NIST logo: National Institute of Standards and Technology | U.S. Department of Commerce}
+\tooltipedincludegraphics[alt={\textNISTlogo},trim=0 0 0.52in 0,clip,width=4in]{NIST-logo.pdf}{\textNISTlogo}
+\end{flushright}
+\end{titlepage}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Second Cover (aka, Title page) is REQUIRED. Data is Automated based on metadata in preamble.tex
+%% \begin{titlepage}
+\refstepcounter{page}
+\thispagestyle{secondCover}
+\pdfbookmark[2]{\pubnumber~(Title Page)}{pdfbkm:title-page}%
+\begingroup
+\begin{flushright}
+\tagpdfparaOff 
+\LARGE\tagHeading{\textbf{\NIST\ \pubseries}}\\
+\tagHeading{\textbf{\pubnumber}}
+
+\vspace{12pt}\Huge\tagHeading{\textbf{\pubtitle}}\\
+\Large\tagHeading{{\itshape\pubsubtitle}}
+
+\tagpdfparaOn %include if draft % [CPP] added draft toggle
+\ifNotEmpty{\draftstage}{\iftoggle{draft}{\vspace{12pt}{\Large\draftstage}\\ \vspace{12pt}}{}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Blocks of authors per affiliation
+\vfill\normalsize \fullBlockOfAuthorsAffils %% defined in preamble-metadata.tex, with one or two columns
+
+\vfill\vfill
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This publication is available free of charge from:\\
+\hypUrlDOI\\ %hyperlinked version %\DOI\\
+\vfill
+\pubmonth~\pubyear\\
+%\textsc{Includes Updates as of \erratadate; See \appendixname~\ref{app:log}} %include if errata update
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Department of Commerce LOGO - leave as-is
+\vfill\def\textDOClogo{DoC logo: Department of Commerce; United States of America.\textCR
+Official symbolism of the seal: %Explanation from CFR (Code of Federal Regulations) Title 15, Part 1, Section 2, Paragraph c: ttps://www.ecfr.gov/current/title-15/subtitle-A/part-1/section-1.2
+The ship is a symbol of commerce; the blue denotes uprightness and constancy; the lighthouse is a well-known symbol representing guidance from the darkness which is translated to commercial enlightenment; and the gold denotes purity. The crest is the American bald eagle denoting the national scope of the Department's activities.}
+\tooltipedincludegraphics[alt={Department of Commerce logo},width=0.2\linewidth]{DoC-logo.pdf}{\textDOClogo}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%  Department of Commerce & NIST Leadership will be updated as changes occur
+\vfill\footnotesize \UnitedStatesDottedInitials\ Department of Commerce\\ 
+\textit{Gina M.\ Raimondo, Secretary}\\
+\vspace{10pt}
+National Institute of Standards and Technology\\ 
+\hspace*{-3cm}\textit{Laurie E.\ Locascio, \NIST\ Director and Under Secretary of Commerce for Standards and Technology}
+
+\end{flushright}
+\endgroup
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%   Disclaimer & Publication History Page -- REQUIRED
+\newpage
+\thispagestyle{authorityPages}\pagestyle{authorityPages} % no page numbers for this section
+%%% \begin{justify}\setlength{\parindent}{0pt}
+\pdfbookmark[2]{Publication context}{pdfbkm:pub-context}
+\justifying\setlength{\parindent}{0pt}
+%%%%%% INITIAL DISCLAIMER
+\begingroup
+\tagpdfparaOn \footnotesize  \pdfbookmark[3]{Disclaimer}{pdfbkm:pre:disclaimer-equipment}
+\disclaimerEquipment   %%%%%% Defined in official-paragraphs.tex
+
+
+%%%%%% OTHER DISCLAIMERS SPECIFIC PER SERIES (INCLUDE AS APPROPRIATE)
+%%% Add extended disclaimer that is mandatory for certain PubSeries (see definition in format-series.tex)
+\ifNotEmptyPrependAppend{\extendDisclaimerAfterEquipement}{\vskip8pt}{\vskip0pt}
+
+
+\ifNotEmptyPrependAppend{\authorityTextInFrontmatter}{\vskip1em\bkmtagheadinglabel{Authority}{pre:authority}\vskip2pt}{\vskip0pt}
+
+
+\vfill
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%   This section maintained by Library - do not change
+\footnotesize 
+\bkmtagheadinglabelnosep{NIST\ Technical Series Policies}{pre:pub-series}
+{\href{https://doi.org/10.6028/NIST-TECHPUBS.CROSSMARK-POLICY}{Copyright, Use, and Licensing Statements}\\
+\href{https://www.nist.gov/nist-research-library/nist-technical-series-publications-author-instructions\#pubid}{\NIST\ Technical Series Publication Identifier Syntax}}
+\vfill
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Complete this section as appropriate
+% ERB approval date is REQUIRED.
+% Publication ID, Month/Year, and DOI of report being replaced (superseded)  is only required if this manuscript is a new version (revision, edition, errata update). 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bkmtagheadinglabelnosep{Publication History}{pre:pub-history}
+Approved by the \NIST\ Editorial Review Board on YYYY-MM-DD\\
+Supersedes \NIST\ Series XXX (Month Year) \acroDOI:DOI\\
+\vfill
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% This section is automated from metadata in auth03-metadata.tex
+\phantomsection\pdfbookmark[3]{How to cite}{pdfbkm:pre:how-to-cite}%
+\textbf{How to cite this \NIST\ Technical Series Publication:}\label{pre:how-to-cite}
+ \authorlist~(\pubyear)~\pubtitle.~(National Institute of Standards and Technology, Gaithersburg, \MarylandInitials),~\pubnumber.~ \acroDOI:\hypDOI
+\vfill
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% If SP 800, insert page break here.
+\ifNotEmpty{\authorityTextInFrontmatter}{\pagebreak\pdfbookmark[2]{Contacts page}{pdfbkm:contacts-page}}{}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ORCID iDs are REQUIRED for all NIST employees. 
+% External author ORCID iDs are optional.
+% See NIST Directive O 1801.00 for more details.
+
+%% \printorcid{\authorone}{\authoroneOrcid} % only prints it if it exists 
+\newcommand{\printorcidifexistent}[2]{\protect\ifNotEmpty{#2}{#1: \orcidHyperref{#2}\newline}{}}
+%\textbf{Author \ORCID\ \iDs}\\
+%%% LB to-do: print heading Author \ORCID\ \iDs only if there is at least one ORCID
+\bkmtagheadinglabelnosep{Author \ORCID\ \iDs}{pre:author-orcids}
+
+\printorcidifexistent{\authorone}{\authoroneOrcid}
+\printorcidifexistent{\authortwo}{\authortwoOrcid}
+\printorcidifexistent{\authorthree}{\authorthreeOrcid}
+\printorcidifexistent{\authorfour}{\authorfourOrcid}
+\printorcidifexistent{\authorfive}{\authorfiveOrcid}
+\printorcidifexistent{\authorsix}{\authorsixOrcid}
+\printorcidifexistent{\authorseven}{\authorsevenOrcid}
+\printorcidifexistent{\authoreight}{\authoreightOrcid}
+\printorcidifexistent{\authornine}{\authornineOrcid}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% OPTIONAL FOR DRAFTS, include how to submit comments and any other relevant information (e.g., disclaimers or FOIA release statements). 
+\iftoggle{draft}{%
+%%% in case this is a DRAFT publication (which will have a call for comments)
+\vspace{1.5em}\bkmtagheadinglabelnosep{Public Comment Period}{pre:pub-comment-period}
+\commentstart\ -- \commentend
+
+\vspace{1.25em}\bkmtagheadinglabelnosep{Submit Comments}{pre:submit-comments}
+\href{mailto:\pubemail?subject=Comments on \pubnumberSimple}{\pubemail}
+
+
+%%% Mailing Address
+\vspace{1.25em}National Institute of Standards and Technology\\
+Attn: \contactNistOrgUnit{}\\
+100 Bureau Drive (Mail Stop 8930) Gaithersburg, \MarylandInitials\ 20899-8930
+% Or use “Applied Cybersecurity Division” or another division name, as appropriate. Update the Mail Stop and Zip+4.
+}{
+%%% in case this is a FINAL publication
+\vspace{1.25em}\bkmtagheadinglabelnosep{Contact Information}{pre:contact-info}
+{\href{mailto:\pubemail}{\pubemail}}
+}
+
+%%%\end{flushleft}
+
+\vspace{2em}\textbf{All comments are subject to release under the Freedom of Information Act (FOIA).}
+
+\endgroup %
+       % automatic (do not change)
+    %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   Start front matter - page number starts with "i"
+% Additional information can be added to the verso and front matter as needed
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{titlepage}
+\thispagestyle{frontmatterAfterCovers}\pagestyle{frontmatterAfterCovers}\setcounter{page}{1}
+\pdfbookmark[2]{Abstract page}{pdfbkm:pre:abstract-page}
+\justifying\setlength{\parindent}{0pt}
+
+\tagbkmsubsection*{Abstract}{abstract}   % H
+\pubabstract
+
+\tagbkmsubsection*{Keywords}{keywords}   % H
+\keywords
+
+%%% In case of CST reports (SP or IR)
+%%% \tagbkmsubsection*{Reports on Computer Systems Technology}{pre:CST-reports}   % H
+%%% \textReportsCST\loosen 
+
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Table of Contents is required. List of Tables & Figures required if more than 5 tables/figures
+%% TagPDF does not recognize TOC in the PDF, will tag each entry as a paragraph
+%% LB Note: we can use tag=TOC with testphase=III tagging option, but not with testphase-II
+\begingroup\centering\hypersetup{linkcolor = {black}}
+% \tagstructbegin{tag=TOC} 
+    %%% https://tex.stackexchange.com/questions/1820/contents-in-pdf-bookmarks
+    %% LB: I can't change the 2nd-and-onward pages of the toc+lot+lof pages to use a pagestyle different from plain, so I'll just copy to "plain" the style that I want (applicable only within the \begingroup ... \endgroup scope
+    \fancypagestyle{plain}{\pagestyle{frontmatterAfterCovers}}
+    \pdfbookmark[2]{Contents}{toc}
+    %\renewcommand{\contentsname}{\listbkm{Table of Contents}{toc}}
+    \tableofcontents
+    \newpage
+    \listoftables
+    \listoffigures\authorOtherLists
+%\tagstructend
+\endgroup
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%   Front matter continues with optional blocks of text
+\pagebreak
+
+
+
+\ifNotEmptyPrepend{\textForeword}{\tagbkmsection*{Foreword}{pre:foreword}}  % H1
+
+\ifNotEmptyPrepend{\textPreface}{\tagbkmsection*{Preface}{pre:preface}}  % H1
+
+
+%%% THe acks may include portions of self-acks (define in author metadata), and also acks to others
+\ifthenelse{\isundefined{\textAcknowledgmentsToSelf} \AND \isundefined{\textAcknowledgmentsToOthers}}{}{%
+    \tagbkmsection*{Acknowledgments}{pre:acks}
+    \ifdefUse{\textAcknowledgmentsToSelf}    %% defined in preamble-4-metadata.tex
+    \ifdefUse{\textAcknowledgmentsToOthers}   %% defined in preamble-3-explanations.tex
+  }
+
+%%% AUTHOR CONTRIBUTIONS: OPTIONAL. Let \textAuthorContributions be empty if not needed
+\ifNotEmptyPrepend{\textAuthorContributions}{\tagbkmsection*{Author Contributions}{pre:author-contribs}}  % H1
+
+%%% Note to the Reviewers: OPTIONAL. Let \textNoteToReviewers be empty if not needed
+\ifNotEmptyPrepend{\textNoteToReviewers}{\newpage\tagbkmsection*{Note to the Reviewers}{pre:note-to-reviewers}}  % H1
+\end{titlepage}
+
+
+%%% Finalize here with the declaration for the main matter
+\newpage\thispagestyle{mainmatter}\pagestyle{mainmatter} %
+  % automatic (do not change)
+}
+
+
+%%%%%% Other files called from the root, insde the Document environment
+%% template-sections.tex: called from z01-Sections.tex; the authors will later comment it out, and add their own sections of content
+%% template-instructions.tex: similar to template-sections.tex  
+%% template-appendices: similar to above, but called from z03-Appendices.text
+ 
+%%% The author needs to edit the following: 
+% auth01-toggles.tex (set the toggles: how the document is compiled)
+% auth02-cmds.tex (optional custom commands and packages)
+% auth03-metadata.tex (fill metadata)
+% auth04-frontmatter.tex (abstract, acknowledgments, etc)
+
+\begin{document}
+
+%%% Mainmatter: The author should paste content in z01-Sections.tex, or here
+%\input{z01-Sections} %% The author can also split the content in various files
+
+% MystMD template-- Pull content from source docs
+[-CONTENT-]
+
+%%%%%% References
+\newpage\section*{References}\addcontentsline{toc}{section}{References}
+%%% Formatted in nist-template/04-format-references.tex
+
+[# if doc.bibliography #]
+    \bibliography{[- doc.bibliography | join(", ") -]}
+[# endif #]
+
+
+%%%%%% Appendices
+[# if parts.appendix #]
+    \begin{appendices}
+    [-parts.appendix-]
+    \end{appendices}
+[# endif #]
+
+% End of Document
+\end{document}

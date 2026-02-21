@@ -80,9 +80,28 @@ options:
     id: publication_identifier
     required: true
     description: e.g. NIST SP 800-XXX
+  - type: string
+    id: publication_number
+    required: false
+    description: e.g. 800-XXX
+  - type: string
+    id: publication_month
+    required: false
+    description: Month of publication, e.g. January
+  - type: string
+    id: publication_year
+    required: false
+    description: Year of publication, e.g. 2024
+  - type: string
+    id: publication_day
+    required: false
+    description: Day of publication, e.g. 15
   - type: boolean
     id: draft
     description: Mark the document as draft
+  - type: string
+    id: draft_stage
+    description: e.g., Initial Public Draft
   - type: string
     id: short_title_two
     required: false
@@ -107,6 +126,7 @@ files:
   - fonts/calibrib.ttf
   - fonts/calibrii.ttf
   - fonts/calibriz.ttf
+  - format/techpubs.bst
 packages:
   - amsmath
   - etoolbox

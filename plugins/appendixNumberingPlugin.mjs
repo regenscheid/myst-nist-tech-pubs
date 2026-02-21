@@ -1,4 +1,5 @@
 import { visit } from 'unist-util-visit';
+//const visit = (await import(new URL('node_modules/unist-util-visit/index.js', import.meta.url))).default;
 
 // Matches any `{...}` that contains `.appendix`
 const APPENDIX_REGEX = /\{[^}]*\.appendix[^}]*\}/;
@@ -60,7 +61,7 @@ const appendixPlugin = {
           visit(tree, 'heading', (node, index, parent) => {
             if (!parent || typeof index !== 'number') return;
 
-            //console.log('Processing heading:', node);
+            console.log('Processing heading:', node);
 
             // Skip headings marked unnumbered- e.g., if the .nonumber plugin marked them
             // Also skip if the node has already been enumerated. The first appendix will be

@@ -1,0 +1,4 @@
+example/node_modules/
+plugins/node_modules/
+*.idx
+*.log

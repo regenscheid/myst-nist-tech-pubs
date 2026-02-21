@@ -1,0 +1,680 @@
+
+
+
+
+
+
+\def\optionTestPhase{phase-III} 
+
+\documentclass[12pt,letterpaper]{article}
+
+
+
+
+
+
+
+\usepackage{comment} \usepackage{etoolbox} \usepackage{ifthen}   \providecommand{\newsettoggle}[2]{\newtoggle{#1}\settoggle{#1}{#2}} 
+
+
+
+
+\begin{comment}
+\end{comment}
+
+
+
+\def\pubSeriesCode{NistPubTemplate}   
+
+
+
+\newsettoggle{IS_PUBLIC_DRAFT}{true}
+
+
+
+
+
+
+
+
+
+\def\ScopeTemplate{true}  \def\ScopeCTL{false}  \def\ScopeITL{false}  \def\ScopeMML{false}  \def\ScopePML{false}  \def\ScopeETL{false}  
+
+\def\ScopeItlCsd{false}   
+
+
+
+
+
+\def\typePatentsSection{}  
+
+
+
+
+
+
+
+
+\newsettoggle{USE_BIBLATEX}{false}   
+
+
+
+
+\newsettoggle{INCLUDE_LOF}{true}          \newsettoggle{INCLUDE_LOT}{true}          
+
+\newsettoggle{LOF_BEFORE_LOT}{true}
+
+
+
+\newsettoggle{New_Page_Before_IP_disclosure}{false} 
+
+\newsettoggle{New_Page_Before_Pub_History}{true}
+
+
+
+\newsettoggle{New_Page_Before_LOF}{true}  
+
+\newsettoggle{New_Page_Before_LOT}{false}  
+
+
+
+\newsettoggle{New_Page_Before_Preface}{false}
+\newsettoggle{New_Page_Before_Acks}{false}
+\newsettoggle{New_Page_Before_Note_To_Revs}{false}
+\newsettoggle{New_Page_Before_Note_To_Readers}{false}
+
+
+
+
+
+\def\pubFontBundle{LMSCP}  
+
+
+
+\begin{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{comment}
+
+
+\newsettoggle{IS_APPROVED_FOR_PUB}{false}
+
+
+
+
+
+
+
+
+
+\usepackage{iftex}  
+
+
+\usepackage{amsmath}   \usepackage{amsfonts}  \usepackage{amssymb}   
+
+
+\ifPDFTeX
+\usepackage{cmap} \usepackage[T1]{fontenc} \usepackage{bm}  \else  \usepackage{fontspec}
+    \usepackage{unicode-math}  \fi
+
+
+
+
+
+
+\newcommand{\setLMFonts}{
+  \ifPDFTeX
+    \usepackage{lmodern}       \usepackage{sourcecodepro} \else
+    \setmainfont{Latin Modern Roman}
+    \setsansfont{Latin Modern Sans}
+    \setmonofont{Latin Modern Mono} \setmathfont{Latin Modern Math}
+  \fi
+\renewcommand{\labelitemi}{\begingroup\rmfamily\textbullet\endgroup} 
+
+
+
+
+
+}
+
+
+
+\newcommand{\setLMSCPFonts}{
+    \setLMFonts
+    \ifPDFTeX\else\setmonofont[Scale=.9]{Source Code Pro}\fi
+}
+
+
+
+
+\newcommand{\setFreeWordFonts}{
+  \ifPDFTeX
+\usepackage{newtxtext,newtxmath}     \usepackage[sfdefault,lf]{carlito}  \renewcommand{\ttdefault}{fvm}
+
+\else
+    \setmainfont{TeX Gyre Termes}  \setsansfont{Carlito}[Ligatures=TeX, Scale=MatchLowercase, Numbers=Lining]
+    \setmonofont{DejaVu Sans Mono}
+    \setmathfont{Libertinus Math}  \fi
+
+}
+
+
+\newcommand{\setMsftWordFonts}{
+  \ifPDFTeX
+    \PackageWarning{NIST-Pub-settings.sty}{When using pdflatex, this code cannot select Calibri, Cambria Math, and Consolas font. Instead, the compilation will use the FreeWord defaults (carlito, TeX Gyre Termes, Inconsolata, Libertinus Math). To avoid this warning/error, compile with lualatex or xelatex, or in the early preamble define \pubFontBundle to have another option}
+    \setFreeWordFonts
+  \else
+    \setsansfont[Path={./fonts/calibri/},BoldFont={calibrib.ttf}, ItalicFont={calibrii.ttf}, BoldItalicFont={calibriz.ttf}]{calibri.ttf}
+    \setmainfont[Path={./fonts/times/},BoldFont={timesbd.ttf}, ItalicFont={timesi.ttf}, BoldItalicFont={timesbi.ttf}]{times.ttf}  \setmonofont[Path={./fonts/consolas/},BoldFont={consolab.ttf}, ItalicFont={consolai.ttf}, BoldItalicFont={consolaz.ttf}]{consola.ttf}  \setmathfont[Path={./fonts/cambria/}]{cambriamath.ttf}   \fi
+}
+
+
+\newcommand{\setGyreFonts}{
+  \ifPDFTeX
+    \usepackage{tgtermes}    \usepackage{tgheros}     \usepackage{tgcursor}    \else
+    \setmainfont{TeX Gyre Termes}
+    \setsansfont{TeX Gyre Heros}
+    \setmonofont{TeX Gyre Cursor} \setmathfont{TeX Gyre Termes Math}
+  \fi
+}
+
+
+
+
+\newcommand{\setChosenFontBundle}{
+    \protect\ifthenelse{\equal{\pubFontBundle}{LM}}{\setLMFonts}{}
+    \protect\ifthenelse{\equal{\pubFontBundle}{LMSCP}}{\setLMSCPFonts}{}
+    \protect\ifthenelse{\equal{\pubFontBundle}{FreeWord}}{\setFreeWordFonts}{}
+    \protect\ifthenelse{\equal{\pubFontBundle}{MsftWord}}{\setMsftWordFonts}{}
+    \protect\ifthenelse{\equal{\pubFontBundle}{Gyre}}{\setGyreFonts}{}
+    }
+
+
+
+\setChosenFontBundle
+
+
+\renewcommand{\familydefault}{\sfdefault}
+
+
+
+
+\usepackage{pifont} \usepackage{textcomp} \usepackage{bold-extra} 
+
+\usepackage[mathscr]{eucal} \usepackage{textgreek} \usepackage{moresize} 
+
+
+
+
+\usepackage[nopatch=footnote]{microtype} 
+\usepackage{hyphenat}
+
+\usepackage{xfp} 
+
+
+\usepackage{silence} 
+
+
+\usepackage{graphicx}   
+\usepackage{xcolor}
+\usepackage{epstopdf} \usepackage{ragged2e}
+\usepackage[flushmargin,bottom]{footmisc}  
+
+
+\usepackage{fancyhdr, lastpage}	\setlength{\topmargin}{-0.5in}
+\setlength{\headheight}{39pt}
+\setlength{\oddsidemargin}{0.25in}
+\setlength{\evensidemargin}{0.25in}
+\setlength{\textwidth}{6.0in}
+\setlength{\textheight}{8.5in}
+\usepackage[all]{nowidow}
+
+
+\usepackage{titlesec}   \usepackage{secdot}\sectiondot{subsection}\sectiondot{subsubsection}\sectiondot{paragraph}  \usepackage[titletoc,title]{appendix} \setcounter{secnumdepth}{4}
+
+
+
+
+
+\usepackage{pdfcomment} \hypersetup{pdfencoding=auto} \usepackage[numbered]{bookmark} 
+
+\usepackage{bookmark}
+\bookmarksetup{numbered,addtohook={\ifnum\bookmarkget{level} <2 \bookmarksetup{bold}\fi}}
+\makeatletter\renewcommand\Hy@numberline[1]{#1. }\makeatother
+
+\usepackage{soul}
+
+
+\usepackage{tabularx} \usepackage{booktabs}
+\let\mc\multicolumn
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{multirow}  \usepackage{threeparttable}
+
+
+\hfuzz=1pt \usepackage{xurl}
+\urlstyle{same}
+\usepackage{setspace} 
+
+\usepackage{tcolorbox}
+\usepackage{framed}\definecolor{shadecolor}{gray}{0.91} \usepackage{varwidth}
+
+\usepackage[edtable,mathlines]{lineno} 
+
+
+\ifcsname SHOW_LINE_NUMBERS\endcsname
+\else \newtoggle{SHOW_LINE_NUMBERS}
+    \iftoggle{IS_PUBLIC_DRAFT}{\toggletrue{SHOW_LINE_NUMBERS}
+        }{\iftoggle{IS_APPROVED_FOR_PUB}{
+            \togglefalse{SHOW_LINE_NUMBERS}
+        }{ \toggletrue{SHOW_LINE_NUMBERS}
+        }
+    }
+\fi
+
+
+\usepackage{enumitem}         \SetEnumitemKey{nospace}{topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=0pt}
+
+
+\renewcommand{\labelitemi}{$\bullet$}   
+
+\usepackage{multicol}
+
+
+
+
+
+\newtoggle{okaytocloft}
+\togglefalse{okaytocloft}  \iftoggle{okaytocloft}{\usepackage{tocloft}}{\usepackage{titletoc}}
+
+
+\usepackage{parskip}  
+
+
+
+\usepackage{polyglossia}\setdefaultlanguage{english}  
+
+
+
+\usepackage{caption} 
+
+\usepackage{imakeidx}
+\makeindex[columns=1, title=Index, intoc]
+
+
+\usepackage{suffix}  
+
+
+
+\usepackage{datetime}
+
+\usepackage{environ}  
+
+
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows.meta, positioning, chains, shapes.geometric}
+
+
+\usepackage{pgfplots}
+\pgfplotsset{compat = 1.10}
+
+ 
+
+
+
+
+\newcommand{\setlinenumbermargin}[1]{\iftoggle{SHOW_LINE_NUMBERS}{\renewcommand{\thelinenumber}{\arabic{linenumber}\hspace*{#1}}}{}} \newcommand{\SLNM}[1]{\setlinenumbermargin{#1}}
+\newcommand{\conditionalinternallinenumbers}{\iftoggle{SHOW_LINE_NUMBERS}{\internallinenumbers}{}}
+\newcommand{\CIL}[1][0pt]{\setlinenumbermargin{#1}\conditionalinternallinenumbers}
+
+\providecommand{\invis}[1]{#1}
+\iftoggle{SHOW_LINE_NUMBERS}{\linenumbers\renewcommand{\thelinenumber}{\invis{\arabic{linenumber}}}}{\renewcommand{\thelinenumber}{}}
+
+
+
+
+
+\newcommand{\subtab}[2][c]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\newcommand{\restoline}[1]{\resizebox{\textwidth}{!}{#1}}
+\newcommand{\loosen}{\looseness=-1}
+\let\tops\texorpdfstring
+\newcommand{\topspdftooltip}[2]{\tops{\pdftooltip{#1}{#2}}{#1}}
+
+\newcommand{\ifEmpty}[2]{\ifthenelse{\equal{}{#1}}{#2}{}}
+\newcommand{\ifNotEmpty}[2]{\ifthenelse{\equal{}{#1}}{}{#2}}
+\newcommand{\ifNotEmptyPrepend}[2]{\ifthenelse{\equal{}{#1}}{}{#2#1}}
+\newcommand{\ifNotEmptyAppend}[2]{\ifthenelse{\equal{}{#1}}{}{#1#2}}
+\newcommand{\ifNotEmptyPrependAppend}[3]{\ifthenelse{\equal{}{#1}}{}{#2#1#3}}
+
+\newcommand{\ifdefPrepend}[2]{\ifdef{#1}{#2#1}{}}
+\newcommand{\ifdefUse}[1]{\ifdef{#1}{#1}{}}
+
+\newcommand{\orcidToUrl}[1]{https:/orcid.org/#1}
+\newcommand{\orcidHyperref}[1]{\href{\orcidToUrl{#1}}{#1}}
+\newcommand{\urlDOI}[1]{https://doi.org/#1}
+\newcommand{\hypDOI}[1]{\href{\urlDOI{#1}}{#1}}
+
+\newcommand{\emailto}[1]{\href{mailto:#1}{#1}}
+
+\def\twodigits#1{\ifnum#1<10 0\fi\the#1}
+\def\todaystandard{\leavevmode\hbox{\the\year-\twodigits\month-\twodigits\day}}
+\def\mytoday{\the\year-\twodigits{\the\month}-\twodigits{\the\day}}  
+
+\newcommand{\upar}[2][.]{\vskip\parskip\textbf{#2#1}}
+\newcommand{\uparlabel}[3][.]{\vskip\parskip\phantomsection\textbf{#2#1}\label{#3}}
+
+
+\definecolor{dgreen}{rgb}{0, 0.5, 0}
+\definecolor{darkblue}{rgb}{0, 0, .5}
+
+\newcommand{\red}[1]{{\color[rgb]{1,0,0}{}#1}}
+\newcommand{\blue}[1]{{\color[rgb]{0,0,1}{#1}}}
+\newcommand{\dblue}[1]{{\color[rgb]{0,0,.75}{#1}}}
+\newcommand{\green}[1]{{\color[rgb]{0,1,0}{#1}}}
+\newcommand{\dgreen}[1]{{\color[rgb]{0,.5,0}{#1}}}
+\newcommand{\orange}[1]{{\color{orange}{#1}}}
+\newcommand{\brown}[1]{{\color{brown}{#1}}}
+\newcommand{\purple}[1]{{\color{purple}{#1}}}
+
+
+
+\newcommand{\refalg}[1]{Algorithm~\hyperref[{#1}]{\ref*{#1}}}		\newcommand{\refapp}[1]{Appendix~\hyperref[{#1}]{\ref*{#1}}}		
+
+
+\renewcommand{\figurename}{Figure}
+
+\captionsetup[table]{font=small,labelfont=bf,labelsep=period,justification=raggedright}
+\WarningFilter{caption}{Unused} 
+
+\newcommand{\reffig}[1]{\figurename~\hyperref[{#1}]{\ref*{#1}}}	\newcommand{\reffigure}[1]{Figure~\hyperref[{#1}]{\ref*{#1}}}		
+
+\newcommand{\refsec}[1]{Section~\hyperref[{#1}]{\ref*{#1}}}		\newcommand{\refsecs}[2]{Sections~\ref{#1} and~\ref{#2}}
+\newcommand{\reftab}[1]{Table~\hyperref[{#1}]{\ref*{#1}}}			\newcommand{\refeq}[1]{Eq.~\hyperref[{#1}]{\ref*{#1}}}			
+
+\newcommand{\tbs}[1]{\textbackslash #1}
+\newcommand{\tttbs}[1]{{\tt\textbackslash #1}}
+
+
+
+
+\NewEnviron{mathcalenv}{\ensuremath{\mathcal{\BODY}}}
+
+
+
+
+\newenvironment{boxOfficialParagraphs}[1][]{\tagpdfparaOff\tagstructbegin{tag=P}\tagmcbegin{tag=P}\nolinenumbers\begin{tcolorbox}[sharp corners, colback=gray!12.5, colframe=gray!15,left=.5em,right=.5em,top=.4em,bottom=.4em,#1]\CIL[1.5em]\setlength{\parskip}{.55em}\footnotesize
+}{\end{tcolorbox}\tagmcend\tagstructend\tagpdfparaOn\vskip0pt\CIL}
+
+
+
+
+\ExplSyntaxOn
+\NewDocumentCommand{\appendtographicspath}{m}
+ {
+  \tl_if_exist:cF { Ginput@path } { \tl_new:c { Ginput@path } }
+  \tl_gput_right:cn {Ginput@path} { #1 }
+ }
+\NewDocumentCommand{\prependtographicspath}{m}
+ {
+  \tl_if_exist:cF { Ginput@path } { \tl_new:c { Ginput@path } }
+  \tl_gput_left:cn {Ginput@path} { #1 }
+ }
+\ExplSyntaxOff
+
+
+
+
+
+\newcommand{\printOfficialBox}[4]{
+\iftoggle{#1}{  \ifNotEmpty{#3}{  \vskip.75em\begin{boxOfficialParagraphs}
+\bkmtagheadinglabel{#2}{#4} 
+        \vskip-.25em#3\loosen\end{boxOfficialParagraphs}
+        }{}
+}{}
+}
+
+ 
+\graphicspath{{images/}{images/crossmark-logos/}{images/gov-logos/}}
+\appendtographicspath{{../images/}{../images/crossmark-logos/}{../images/gov-logos/}}
+\appendtographicspath{{../format/crossmark-logos/}{../format/gov-logos/}}
+
+
+
+\begin{comment} 
+
+\vspace{1em}\textbf{Author and Affiliation data:}
+The sequence / sets of authors (names and \ORCID{}s), affiliations, and associate'ship clarifications, and their cross-associations are configured with the help of key-value structures, as follows
+
+\begin{itemize}
+\item \textbf{Affiliation line.} 
+{\tt\tbs{kvset}\{affil\}\{$i$\}\{{\textsf{\emph{actual affiliation line}}}\}}: defines an affiliation line.
+({\tt affil} is literal; and $i$ is an integer index.)
+
+\item \textbf{Associateship clarification line.} 
+{\tt\tbs{kvset}\{associateship\}\{$i$\}\{\textsf{\emph{actual associateship clarification}}\}}: 
+defines an associateship clarification line.
+({\tt associateship} is literal; and 
+$i$ is an integer index, which will later be converted into a symbol.)
+
+\item \textbf{Author name.} 
+{\tt\tbs{kvset}\{authorName\}\{$i$\}\{\textsf{\emph{actual author name}}\}}:
+defines an author name, associated to a key index $i$.
+
+\item \textbf{Author \ORCID.}
+{\tt\tbs{kvset}\{authorOrcid\}\{$i$\}\{\textsf{\emph{actual ORCID}}\}}:
+defines an author \ORCID, associated to a key index $i$.
+
+\item \textbf{Author associations.} 
+{\tt\tbs{kvset}\{authorAffiliationIndices\}\{$i$\}\{\textsf{\emph{list of indices or symbols}}\}}:
+defines the elements that should appear in superscript, for association with an affiliation (integer index)
+and/or associateship clarification (symbol).
+
+\end{itemize}
+\end{comment}
+
+
+\usepackage{xparse,expl3}
+
+\ExplSyntaxOn
+
+\seq_new:N \l_kvstore_tmp_seq
+
+\NewDocumentCommand{\createKVstore}{m}
+ {
+  \prop_new:c { g_kvstore_#1_prop }
+  \int_new:c { g_kvstore_#1_count_int }
+ }
+
+\NewDocumentCommand{\kvset}{mmm}
+ {
+\prop_if_in:cnTF { g_kvstore_#1_prop } { #2 }
+   {
+\prop_put:cnn { g_kvstore_#1_prop } { #2 } { #3 }
+   }
+   {
+\prop_put:cnn { g_kvstore_#1_prop } { #2 } { #3 }
+    \int_gincr:c { g_kvstore_#1_count_int }
+   }
+ }
+
+\NewDocumentCommand{\kvget}{mm}
+ {
+  \prop_get:cnNTF { g_kvstore_#1_prop } { #2 } \l_tmpa_tl
+   {
+    \l_tmpa_tl
+   }
+   {
+    \PackageError{KVStore}{Key `#2' not found in scope `#1'}{}
+   }
+ }
+
+\NewDocumentCommand{\kvcount}{m}
+ {
+  \int_use:c { g_kvstore_#1_count_int }
+ }
+
+\NewDocumentCommand{\kvkeys}{mO{, }}
+ {
+  \seq_clear:N \l_kvstore_tmp_seq
+  \prop_map_inline:cn { g_kvstore_#1_prop }
+   {
+    \seq_put_right:Nn \l_kvstore_tmp_seq { ##1 }
+   }
+  \seq_use:Nn \l_kvstore_tmp_seq {#2}
+ }
+
+\NewDocumentCommand{\kvvalues}{mO{, }}
+ {
+  \seq_clear:N \l_kvstore_tmp_seq
+  \prop_map_inline:cn { g_kvstore_#1_prop }
+   {
+    \seq_put_right:Nn \l_kvstore_tmp_seq { ##2 }
+   }
+  \seq_use:Nn \l_kvstore_tmp_seq {#2}
+ }
+
+
+\NewDocumentCommand{\kvcmdkeys}{mm}
+ {
+  \prop_map_inline:cn { g_kvstore_#1_prop }
+   {
+    #2 { ##1 }
+   }
+ }
+
+\NewDocumentCommand{\kvcmdvalues}{mm}
+ {
+  \prop_map_inline:cn { g_kvstore_#1_prop }
+   {
+    #2 { ##2 }
+   }
+ }
+
+
+
+
+\bool_new:N \l_kvstore_first_bool  
+
+\NewDocumentCommand{\kvcmdkeyvaluessep}{mmm}
+ {
+\bool_set_true:N \l_kvstore_first_bool
+  \prop_map_inline:cn { g_kvstore_#1_prop }
+   {
+    \bool_if:NF \l_kvstore_first_bool
+     {
+      #3 }
+    \bool_set_false:N \l_kvstore_first_bool
+    #2 { ##1 } { ##2 }
+   }
+ }
+
+\NewDocumentCommand{\kvcmdkeyvalues}{mm}
+ {
+  \kvcmdkeyvaluessep{#1}{#2}{}
+ }
+
+\ExplSyntaxOff
+
+
+
+
+
+\createKVstore{affilIndex}    \createKVstore{affilLine}     
+
+\newcounter{cntAffil}\setcounter{cntAffil}{0}
+
+\newcommand{\addAffil}[2]{\stepcounter{cntAffil}\edef\myAffilLabel{#1}
+  \edef\myAffilIndex{\thecntAffil} \edef\tempA{\noexpand\kvset{affilIndex}{\myAffilLabel}{\myAffilIndex}} \tempA   \edef\tempB{\noexpand\kvset{affilLine}{\myAffilLabel}{#2}}             \tempB   }
+
+\newcommand{\affil}[1]{\kvget{affilIndex}{#1}}  
+
+
+
+
+\createKVstore{clariSymbol}    \createKVstore{clariLine}      
+
+\newcounter{cntClari}\setcounter{cntClari}{0}
+
+\newcommand{\myClariSymbol}[1]{\ifcase#1 \relax \or *\or \dagger \or \ddagger \or \textsection \or \#\or \ensuremath{\alpha}\or \(\beta\)\or \(\gamma\)\or \(\delta\)\or \(\epsilon\)\else \textbf{Error: Invalid Input!}\fi
+}
+
+\newcommand{\greekletter}[1]{\ifcase #1 \relax
+\or\textalpha
+\or\textbeta
+\or\textgamma
+\or\textdelta
+\or\textepsilon
+\or\textzeta\or\texteta\or\texttheta\or\textiota\or\textkappa\or\textlambda\or\textmu\or\textnu\or\textxi\or\textomicron\or\textpi\or\textrho\or\textsigma\or\texttau\or\textupsilon\or\textphi\or\textchi\or\textpsi\or\textomega\else\textbf{Error: Invalid Input!}\fi}
+
+\newcommand{\addClari}[2]{\stepcounter{cntClari}\edef\myClariLabel{#1}
+\edef\mySymb{\myClariSymbol{\thecntClari}}   
+
+\edef\tempA{\noexpand\kvset{clariSymbol}{\myClariLabel}{\mySymb}} \tempA   \edef\tempB{\noexpand\kvset{clariLine}{\myClariLabel}{#2}}        \tempB   }
+
+\newcommand{\clari}[1]{\kvget{clariSymbol}{#1}}  
+
+
+
+
+\createKVstore{authorName}              \createKVstore{authorOrcid}             \createKVstore{authorAffilIndices}      \createKVstore{authorAffilCoverClarify} 
+
+
+
+\newcounter{cntAuthor}\setcounter{cntAuthor}{0}
+\newcommand{\pdfauthorlist}{} 
+
+\newcommand{\addAuthor}[3]{\stepcounter{cntAuthor}\edef\mykeyAuthor{\thecntAuthor}\edef\tempA{\noexpand\kvset{authorName}{\mykeyAuthor}{#1}}\edef\tempB{\noexpand\kvset{authorOrcid}{\mykeyAuthor}{#2}}\edef\tempC{\noexpand\kvset{authorAffilIndices}{\mykeyAuthor}{#3}}\tempA\tempB\tempC
+\ifthenelse{\equal{\pdfauthorlist}{}}{\edef\pdfauthorlist{#1}}{\edef\pdfauthorlist{\pdfauthorlist, #1}}
+}
+
+
+
+
+
+\begin{comment}
+\begin{document}
+
+\createKVstore{scope1}
+\kvset{scope1}{key1}{value1}
+\kvset{scope1}{Key1}{Value1}
+\kvset{scope1}{KEY1}{VALUE1}
+\kvset{scope1}{key 1}{key 1}
+\kvset{scope1}{key,1}{key,1}
+
+\createKVstore{scope2}
+\kvset{scope2}{key1}{A1}
+\kvset{scope2}{key2}{A2}
+
+\createKVstore{scope3}
+\kvset{scope3}{C1}{w1}
+\kvset{scope3}{C2}{w2}
+\kvset{scope3}{C3}{w3}
+\kvset{scope3}{C4}{w4}
+
+Values in scope1:
+\kvget{scope1}{key1}, \kvget{scope1}{Key1}, \kvget{scope1}{KEY1}, \kvget{scope1}{key 1}, \kvget{scope1}{key,1}\\
+
+Counts: \kvcount{scope1}, \kvcount{scope2}, \kvcount{scope3}\\
+
+Keys in scope1: \kvkeys{scope1}[; ]\\
+Values in scope1: \kvvalues{scope1}[; ]\\
+
+Keys in scope2: \kvkeys{scope2}[; ]\\
+Values in scope2: \kvvalues{scope2}[; ]\\
+
+Keys in scope3: \kvkeys{scope3}[; ]\\
+Values in scope3: \kvvalues{scope3}[; ]\\
+
+\end{document}
