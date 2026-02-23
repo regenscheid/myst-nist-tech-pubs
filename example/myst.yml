@@ -21,7 +21,7 @@ project:
       path: ../plugins/appendixNumberingPlugin.mjs
     - type: javascript
       path: ../plugins/disableNumberingPlugin.mjs
-banner: ./nist-campus5.jpg
+  banner: ./nist-campus5.jpg
 site:
   options:
     style: ./NISTTechPubs.css

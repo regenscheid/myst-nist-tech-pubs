@@ -79,7 +79,6 @@
 }
 
 \newcommand{\mystmdprintbibliography}[1]{%
-  \addcontentsline{toc}{section}{References}%
   \begingroup\setstretch{1.1}%
   \iftoggle{USE_BIBLATEX}{%
     \AtNextBibliography{\vskip1em\small}%
@@ -91,6 +90,8 @@
   }%
   \endgroup
 }
+% Note: Use \section*{References} before calling this macro
+% It will automatically be added to ToC after main content begins
 
 % MystMD Imports
 [- IMPORTS -]
@@ -101,19 +102,20 @@
 % \setglossarystyle{list}   % ensure normal list style
 % \renewcommand*{\glossaryentrynumbers}[1]{}
 
+% --- Framed override: nicer + compact + "try not to split" ---
+\usepackage{needspace}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
 
 
 
+\makeatother
 
 
 \makeatletter\def\input@path{{..}{../\workFolder/}}\makeatother
 
 
-
-
 \def\pubSeriesCode{NistPubTemplate}  \def\pubSeriesCode{SP800}
-
-
 
 
 
@@ -337,10 +339,21 @@
 \usepackage[all]{nowidow}
 
 
-\usepackage{secdot}\sectiondot{subsection}\sectiondot{subsubsection}\sectiondot{paragraph}  \usepackage[titletoc,title]{appendix} \setcounter{secnumdepth}{4}
+\usepackage{secdot}\sectiondot{subsection}\sectiondot{subsubsection}\sectiondot{paragraph}  
 
 
-
+\usepackage[titletoc,title]{appendix} \setcounter{secnumdepth}{4}
+\makeatletter
+\newcommand{\appendix@numberline}[1]{Appendix~\origNumberline{#1}}
+\newcommand{\appendix@seccntformat}[1]{Appendix~\csname the#1\endcsname.\quad}
+\g@addto@macro\appendix{%
+  \let\@seccntformat\appendix@seccntformat
+  \addtocontents{toc}{%
+    \protect\let\protect\origNumberline\protect\numberline
+    \protect\let\protect\numberline\protect\appendix@numberline
+  }%
+}
+\makeatother
 
 
 \usepackage{pdfcomment} \hypersetup{pdfencoding=auto} \usepackage[numbered]{bookmark} 
@@ -363,7 +376,7 @@
 \urlstyle{same}
 \usepackage{setspace} 
 
-\usepackage{tcolorbox}
+%\usepackage{tcolorbox}
 \usepackage{framed}\definecolor{shadecolor}{gray}{0.91} \usepackage{varwidth}
 
 \usepackage[edtable,mathlines]{lineno} 
@@ -884,6 +897,31 @@ and/or associateship clarification (symbol).
 \renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}{-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\fontSizeSubsubsections\bfseries}}
 \renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex	}{-1em}{\normalfont\fontSizeParagraphs\bfseries}}
 \renewcommand{\subparagraph}{\@startsection{subparagraph}{5}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\fontSizeSubparagraphs\bfseries}}
+
+% Toggle to control automatic ToC entries for unnumbered sections
+% Initially false (for frontmatter), set to true when main content begins
+\newtoggle{AUTO_TOC_UNNUMBERED_SECTIONS}
+\togglefalse{AUTO_TOC_UNNUMBERED_SECTIONS}
+
+% Patch \@ssect (called by starred sections) to conditionally add ToC entry
+% \@ssect signature: \@ssect{indent}{beforeskip}{afterskip}{style}{title}
+\let\original@ssect\@ssect
+\def\@ssect#1#2#3#4#5{%
+  \original@ssect{#1}{#2}{#3}{#4}{#5}%
+  \iftoggle{AUTO_TOC_UNNUMBERED_SECTIONS}{%
+    \addcontentsline{toc}{\the@sectlevel}{#5}%
+  }{}%
+}
+
+% Track section level by patching \@startsection
+% \@startsection signature: {name}{level}{indent}{beforeskip}{afterskip}{style}
+\newcommand{\the@sectlevel}{section}
+\let\original@startsection\@startsection
+\def\@startsection#1#2#3#4#5#6{%
+  \def\the@sectlevel{#1}%
+  \original@startsection{#1}{#2}{#3}{#4}{#5}{#6}%
+}
+
 \makeatother
 
 
@@ -1346,6 +1384,13 @@ and/or associateship clarification (symbol).
     \endgroup}
 \renewcommand{\l@table}[2]{\begingroup \renewcommand{\numberline}[2]{\textbf{Table~##1. }##2}\@dottedtocline{1}{0em}{2em}{#1}{#2}
     \endgroup}
+
+\renewcommand{\l@section}[2]{%
+  \addpenalty{-\@highpenalty}%
+  \addvspace{1.0em \@plus\p@}%
+  \@dottedtocline{1}{0em}{2.0em}{\bfseries #1}{\bfseries #2}%
+}
+
 \makeatother
 
 \usepackage[format=hang,font=small,labelfont=bf]{caption}
@@ -2275,7 +2320,64 @@ pdfinfo={
 }
  
  
-\iftoggle{USE_BIBLATEX}{\addbibresource{zz2-references.bib}}{} 
+%\iftoggle{USE_BIBLATEX}{\addbibresource{zz2-references.bib}}{} 
+
+
+% === Framed box override — MUST be after all packages (parskip, enumitem, etc.) ===
+\newcommand{\FramedNeedLines}{18} % tweak: 6..16
+
+\newtcolorbox{FramedTColorBox}{%
+  breakable,
+  enhanced,
+  noparskip,
+  colback=gray!8,
+  colframe=black,
+  boxrule=0.8pt,
+  arc=0pt,
+  left=4pt,right=4pt,top=4pt,bottom=4pt,
+  boxsep=0pt,
+  before={\par\vspace{4pt}\needspace{\FramedNeedLines\baselineskip}},
+  after={\par\vspace{4pt}},
+  before upper={\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}},
+}
+
+\makeatletter
+\let\FramedOrig@mylistsetup\mylistsetup
+\let\FramedOrig@textbf\textbf
+\let\FramedOrig@acrshort\acrshort
+\let\FramedOrig@acrlong\acrlong
+\let\FramedOrig@acrfull\acrfull
+\renewenvironment{framed}{%
+  \begin{FramedTColorBox}%
+  \setstretch{1}%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  % --- First \\ switches to \small, then restores normal \\ ---
+  \let\FramedOrig@newline\\%
+  \gdef\\{\FramedOrig@newline[8pt]\small\global\let\\\FramedOrig@newline}%
+  % --- Tighter list spacing and smaller font inside framed boxes ---
+  \setlength{\topsep}{2pt}%
+  \setlength{\partopsep}{0pt}%
+  \setlength{\itemsep}{1pt}%
+  \setlength{\parsep}{0pt}%
+  % Make list item text footnotesize
+  \gdef\mylistsetup{\FramedOrig@mylistsetup\footnotesize}%
+  % --- Simplify \textbf to avoid \check@icl/\check@icr interaction with macros ---
+  \gdef\textbf##1{{\bfseries ##1}}%
+  % --- Use non-indexing acronym commands inside framed to prevent glossary encap clashes ---
+  \gdef\acrshort##1{\glsentryshort{##1}}%
+  \gdef\acrlong##1{\glsentrylong{##1}}%
+  \gdef\acrfull##1{\glsentryshort{##1} (\glsentrylong{##1})}%
+}{%
+  \global\let\mylistsetup\FramedOrig@mylistsetup
+  \global\let\textbf\FramedOrig@textbf
+  \global\let\acrshort\FramedOrig@acrshort
+  \global\let\acrlong\FramedOrig@acrlong
+  \global\let\acrfull\FramedOrig@acrfull
+  \end{FramedTColorBox}%
+}
+\makeatother
+
 
 \makeatletter\begin{document}
 
@@ -2287,7 +2389,7 @@ pdfinfo={
 
 \let\origitemize\itemize \let\endorigitemize\enditemize \let\origenumerate\enumerate \let\endorigenumerate\endenumerate 
 
-\let\itemize\myitmz \let\enditemize\endmyitmz \let\enumerate\myenmt \let\endenumerate\endmyenmt% 
+\global\let\itemize\myitmz \global\let\enditemize\endmyitmz \global\let\enumerate\myenmt \global\let\endenumerate\endmyenmt% 
 \CIL
 \ifthenelse{\equal{\pubSeriesCode}{FIPS}}{
         
@@ -2616,8 +2718,11 @@ National Institute of Standards and Technology\\
 
 \newpage\thispagestyle{mainmatter}\pagestyle{mainmatter}
 
-\glsaddall
-\glsaddall[type=\acronymtype]
+% Enable automatic ToC entries for unnumbered sections in main content
+\toggletrue{AUTO_TOC_UNNUMBERED_SECTIONS}
+
+%\glsaddall
+%\glsaddall[type=\acronymtype]
 
 % MyST inserts \printglossaries at the end; disable it so we can place lists ourselves.
 %\let\mystprintglossaries\printglossaries

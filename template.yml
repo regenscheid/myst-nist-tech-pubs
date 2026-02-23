@@ -127,6 +127,7 @@ files:
   - fonts/calibrii.ttf
   - fonts/calibriz.ttf
   - format/techpubs.bst
+  - .latexmkrc
 packages:
   - amsmath
   - etoolbox

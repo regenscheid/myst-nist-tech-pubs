@@ -2,3 +2,5 @@ example/node_modules/
 plugins/node_modules/
 *.idx
 *.log
+_build/
+*/node_modules/
