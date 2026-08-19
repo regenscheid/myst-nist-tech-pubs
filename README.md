@@ -1,24 +1,84 @@
-# NIST-tech-pubs
+# NIST Technical Publications — MyST templates
 
-NIST SP 800-series and NISTIRs
+MyST Markdown (jtex) LaTeX templates for NIST Technical Series publications,
+built for the [mystmd fork](https://github.com/regenscheid/mystmd) (see its
+`NystMD.md` for the extended table/glossary/bibliography hooks these
+templates rely on).
+
+| Template | Path | Use for |
+|---|---|---|
+| **NIST SP 800** | repo root (`template.tex` / `template.yml`) | Special Publication 800 series |
+| **NIST IR** | `nistir/` | Internal / Interagency Reports |
+| **NIST FIPS** | `fips/` | Federal Information Processing Standards |
 
 ![](thumbnail.png)
 
-- Author: Andrew Regenscheid (NIST)
-- Author Website: https://github.com/regenscheid/myst-nist-tech-pubs
-- [Submission Guidelines](https://github.com/regenscheid/myst-nist-tech-pubs)
+## Engine and accessibility
 
-## Steps to creating your own template!
+The templates target **lualatex** and emit `\DocumentMetadata{pdfversion=2.0,
+pdfstandard=ua-2, tagging=on}` by default, so the LaTeX kernel produces a
+tagged, PDF/UA-2 accessible PDF 2.0 automatically — no manual tagging
+anywhere in the templates. Set the template option `tagged_pdf: false` to
+produce a classic untagged PDF (required for pdflatex).
 
-- [x] 🆕 Create this repository. Nailed it. 🚀
-- [ ] 📑 Replace the `template.tex` with your existing LaTeX template/article
-- [ ] 👯‍♀️ Copy in any other style, definitions or images necessary for the template
-- [ ] 👩‍🔬 Add the files necessary into `files` list in the `template.yml` ([documentation](https://myst-tools.org/docs/mystjs/jtex/template-yml))
-- [ ] 🧙‍♀️ Start replacing template values with `[-options.my_value-]` and put in `[# if parts.abstract #]` conditions to toggle sections on and off ([documentation](https://myst-tools.org/docs/mystjs/jtex/template-rules))
-- [ ] 👩🏿‍💻 Install [jtex](https://myst-tools.org/docs/mystjs/jtex) (`npm install -g jtex`) and run `jtex check` ([documentation](https://myst-tools.org/docs/mystjs/jtex/command-line))
-- [ ] 🪄 Continue to improve the options in your template for `parts` and `options` ([documentation](https://myst-tools.org/docs/mystjs/jtex/document))
-- [ ] 💾 When ready, save your `template.yml` and run `jtex check --fix`, this will add various packages that are auto detected and fix document options ([documentation](https://myst-tools.org/docs/mystjs/jtex/command-line))
-- [ ] 🧪 Test with real content: `myst build my-document.md --template ../path/to/template` ([documentation](https://myst-tools.org/docs/mystjs/guide/creating-pdf-documents))
-- [ ] 📸 Create a `thumbnail.png` with an accurate screenshot of the template
-- [ ] 🧭 Update this README, and check all values in the `template.yml`
-- [ ] 🚀 Push to GitHub, and contribute to the [community templates repository](https://github.com/myst-templates/templates)
+Compile with `latexmk` (a `.latexmkrc` ships with every export: lualatex,
+bibtex with the NIST `techpubs.bst` style, and `makeglossaries` for the
+acronym list). On the github-runners CI images, `texbuild index.tex` does
+all of this and auto-installs the TeX Live packages listed in the shipped
+`texbuild-packages.txt`.
+
+## Using a template
+
+In your document frontmatter:
+
+```yaml
+exports:
+  - format: tex
+    template: ../path/to/myst-nist-tech-pubs        # SP 800
+    # template: ../path/to/myst-nist-tech-pubs/nistir
+    # template: ../path/to/myst-nist-tech-pubs/fips
+```
+
+Key template options (see each `template.yml` for the full annotated list):
+
+- `publication_identifier` (e.g. `NIST SP 800-78-5`), `publication_number`,
+  `publication_month`, `publication_year`
+- `draft` + `draft_stage` — public drafts get line numbers and the public
+  comments block; finals get the crossmark logo
+- `doi` (document frontmatter) — drives the cover DOI links and citation
+- `supersedes` / `supersedes_doi`, `erb_approval_date`,
+  `comment_period_start` / `_end`, `comments_email`
+- `commerce_secretary`, `nist_director` — title-page signature block
+  (defaults track the current administration; override as needed)
+- `font_bundle` — `LMSCP` (default), `LM`, `FreeWord` (Carlito/TeX Gyre
+  Termes/Libertinus, free lookalikes of the NIST Word fonts), `Gyre`
+- `patent_disclosure` (SP 800 / NIST IR) — `call`, `claims-none`, `claims-some`
+- FIPS only: `fips_category`, `fips_subcategory`, `publication_day`,
+  `effective_date`, and a `parts.announcement` for the announcement items
+
+Supported parts: `abstract` (required), `acknowledgments`,
+`author_contributions`, `foreword`, `preface`, `note_to_reviewers`,
+`note_to_readers` (+ `announcement` for FIPS).
+
+## Layout conventions (per NIST pub style)
+
+- Every top-level section — numbered, unnumbered (References), and
+  appendices — starts on a new page.
+- Section numbers carry a trailing dot (`3.`, `3.2.1.`); appendix headings
+  render as `Appendix A. Title`.
+- Tables use the NIST black header row with bold white text (via the
+  mystmd fork's `\mystmdtableheaderrow` / `\mystmdtableheadercell` hooks).
+- Captions render as `Table 1. Caption` (bold label, period).
+
+## Maintainer notes
+
+- jtex substitutes `[- -]` / `[# #]` even inside LaTeX comments, and any
+  literal `[#` in LaTeX (e.g. `\pdfbookmark[#1]`) breaks rendering — write
+  `[{#1}]` instead.
+- Under `tagging=on`, the kernel typesets headings through template
+  instances and bypasses `\@startsection` / `\@seccntformat` / the caption
+  package; the templates carry a dual code path (`\EditInstance` keys vs.
+  classic renewals). See the sectioning block in `template.tex`.
+- `nistir/` and `fips/` are derived from the root template; when fixing
+  the root template, port the fix to both (they differ only in series
+  strings, cover/verso layout, and the FIPS announcement).

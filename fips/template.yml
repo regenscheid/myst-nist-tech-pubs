@@ -1,0 +1,242 @@
+jtex: v1
+title: 'NIST FIPS'
+description: 'NIST Federal Information Processing Standards publication (MyST/jtex, lualatex, tagged PDF)'
+version: 2.0.0
+license: NIST-PD
+source: 'https://github.com/regenscheid/myst-nist-tech-pubs'
+thumbnail: ./thumbnail.png
+authors:
+  - name: 'Andrew Regenscheid'
+    website: 'https://github.com/regenscheid/myst-nist-tech-pubs'
+    affiliations:
+      - 'NIST'
+tags:
+  - paper
+style:
+  bibliography: natbib
+parts:
+  - id: abstract
+    required: true
+    description: >
+      A short description of the problem being addressed and the main
+      conclusions. Rendered on the abstract page and used for PDF metadata.
+  - id: announcement
+    required: false
+    description: >
+      The FIPS announcement items (Name of Standard, Category, Explanation,
+      Approving Authority, Applicability, Implementations, Patents, ...),
+      written as a numbered list. The template renders the announcement
+      header (publication number, published/effective dates, statutory
+      sentence) above this content, after the keywords.
+  - id: acknowledgments
+    required: false
+    description: >
+      Acknowledgment of contributions that do not constitute authorship
+      (e.g., reviewers). Rendered in the front matter.
+  - id: author_contributions
+    required: false
+    description: >
+      Statement on the contributions of each author (e.g., using the
+      ANSI/NISO Z39.104-2022 CRediT roles taxonomy). Rendered on the
+      publication-history page.
+  - id: foreword
+    required: false
+    description: >
+      Introductory statement presenting background material or placing the
+      report in context, usually written by someone other than the authors.
+  - id: preface
+    required: false
+    description: >
+      Introductory statement announcing the purpose and scope of the report;
+      may acknowledge contributions of those not listed as authors.
+  - id: note_to_reviewers
+    required: false
+    description: >
+      Draft versions only: questions the authors would like reviewers to
+      consider during the public comment period.
+  - id: note_to_readers
+    required: false
+    description: >
+      Final versions: highlights particular components of the publication or
+      explains the intended audience. Mutually exclusive in practice with
+      note_to_reviewers.
+doc:
+  - id: title
+    required: true
+  - id: short_title
+    required: true
+    description: First line of the page-header running title
+  - id: subtitle
+    required: false
+  - id: doi
+    required: true
+    description: 'DOI without the resolver prefix, e.g. 10.6028/NIST.FIPS.204'
+  - id: keywords
+    required: false
+  - id: authors
+    required: true
+  - id: affiliations
+    required: false
+options:
+  - type: string
+    id: publication_identifier
+    required: true
+    description: Full publication identifier, e.g. NIST FIPS 204
+  - type: string
+    id: publication_number
+    required: false
+    description: Number only, e.g. 204 (used in the announcement and default comments email)
+  - type: string
+    id: publication_month
+    required: false
+    description: Month of publication, e.g. July
+  - type: string
+    id: publication_year
+    required: false
+    description: Year of publication, e.g. 2024
+  - type: boolean
+    id: draft
+    required: false
+    description: >
+      Mark the document as a public draft: enables line numbers, the public
+      comments block, and suppresses the crossmark logo.
+  - type: string
+    id: draft_stage
+    required: false
+    description: e.g. Initial Public Draft
+  - type: string
+    id: short_title_two
+    required: false
+    description: Optional second line of the page-header running title
+  - type: string
+    id: internal_header_text
+    required: false
+    description: Optional red header text on the cover, for internal drafts
+  - type: choice
+    id: font_bundle
+    required: false
+    default: LMSCP
+    choices: [LMSCP, LM, FreeWord, Gyre]
+    description: >
+      Font selection (lualatex): LMSCP = Latin Modern + Source Code Pro mono
+      (default); LM = Latin Modern; FreeWord = free lookalikes of the NIST
+      Word fonts (Carlito, TeX Gyre Termes, Libertinus Math); Gyre = TeX
+      Gyre Termes/Heros/Cursor.
+  - type: boolean
+    id: tagged_pdf
+    required: false
+    default: true
+    description: >
+      Emit \DocumentMetadata for automatic accessibility tagging
+      (PDF 2.0 / PDF-UA-2). Requires lualatex; set false for pdflatex.
+  - type: boolean
+    id: lof
+    required: false
+    default: true
+    description: Include the List of Figures
+  - type: boolean
+    id: lot
+    required: false
+    default: true
+    description: Include the List of Tables
+  - type: string
+    id: supersedes
+    required: false
+    description: 'Superseded publication, e.g. FIPS 186-4 (July 2013)'
+  - type: string
+    id: supersedes_doi
+    required: false
+    description: DOI of the superseded publication, e.g. 10.6028/NIST.FIPS.186-4
+  - type: string
+    id: erb_approval_date
+    required: false
+    description: NIST Editorial Review Board approval date, e.g. 2024-07-01
+  - type: string
+    id: comment_period_start
+    required: false
+    description: 'Public comment period start (drafts), e.g. January 15, 2026'
+  - type: string
+    id: comment_period_end
+    required: false
+    description: 'Public comment period end (drafts), e.g. March 15, 2026'
+  - type: string
+    id: comments_email
+    required: false
+    description: >
+      Comments/contact email. Defaults to
+      fips-<publication_number>-comments@nist.gov.
+  - type: string
+    id: commerce_secretary
+    required: false
+    default: 'Howard Lutnick, Secretary'
+    description: Secretary of Commerce line on the title page
+  - type: string
+    id: nist_director
+    required: false
+    default: 'Craig Burkhardt, Acting Under Secretary of Commerce for Standards and Technology and Acting NIST Director'
+    description: NIST Director line on the title page
+  - type: string
+    id: fips_category
+    required: false
+    description: 'FIPS category, default: Computer Security'
+  - type: string
+    id: fips_subcategory
+    required: false
+    description: 'FIPS subcategory, default: Cryptography'
+  - type: string
+    id: publication_day
+    required: false
+    description: Day of publication for the "Published" line, e.g. 13
+  - type: string
+    id: effective_date
+    required: false
+    description: 'Effective date shown in the announcement, e.g. August 13, 2024'
+files:
+  - template.tex
+  - images/gov-logos/DoC-logo.pdf
+  - format/techpubs.bst
+  - .latexmkrc
+  - texbuild-packages.txt
+packages:
+  - amsmath
+  - amsfonts
+  - amssymb
+  - babel
+  - bm
+  - bookmark
+  - booktabs
+  - caption
+  - carlito
+  - cmap
+  - enumitem
+  - etoolbox
+  - fancyhdr
+  - float
+  - fontenc
+  - fontspec
+  - footmisc
+  - framed
+  - graphicx
+  - hyperref
+  - iftex
+  - ifthen
+  - imakeidx
+  - lineno
+  - lmodern
+  - longtable
+  - microtype
+  - multirow
+  - natbib
+  - needspace
+  - nowidow
+  - parskip
+  - polyglossia
+  - ragged2e
+  - setspace
+  - silence
+  - sourcecodepro
+  - tabularx
+  - tcolorbox
+  - unicode-math
+  - xcolor
+  - xurl

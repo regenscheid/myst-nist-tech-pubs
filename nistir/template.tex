@@ -1,0 +1,903 @@
+% NIST Internal/Interagency Report (NIST IR) template for MyST Markdown (jtex).
+%
+% Derived from the SP 800 template in the repository root; a clean-room
+% rewrite of the NIST Technical Publications LaTeX template. Accessibility tagging is delegated to the
+% LaTeX kernel's automatic tagging (\DocumentMetadata + lualatex); none of
+% the original hand-rolled tagpdf calls remain.
+%
+% Engine: lualatex (pdflatex works but loses tagging and OpenType fonts).
+%
+[# if options.tagged_pdf #]
+\DocumentMetadata{
+  lang        = en-US,
+  pdfversion  = 2.0,
+  pdfstandard = ua-2,
+  tagging     = on,
+}
+[# endif #]
+\documentclass[12pt,letterpaper]{article}
+[# if options.tagged_pdf #]
+% Tag floats at their anchor position. The float-tagging default defers
+% every float's structure into an end-of-document container (role-mapped
+% float -> Note), which breaks reading order and reads as "table not
+% tagged" in accessibility checkers.
+\tagpdfsetup{float/here}
+[# endif #]
+
+%=====================================================================
+% mystmd template hooks
+%
+% These must be defined BEFORE the mystmd IMPORTS block: mystmd's
+% generated preamble only \providecommand's them, so definitions here win.
+% (Careful: jtex substitutes its delimiters even inside TeX comments.)
+%=====================================================================
+
+% Bibliography: natbib + the NIST techpubs BibTeX style (declared as
+% style.bibliography: natbib in template.yml). mystmd emits
+% \mystmdprintbibliography{<bibfile>} at the {bibliography} directive.
+\newcommand{\mystmdprintbibliography}[1]{%
+  \begingroup\setstretch{1.1}%
+  \setlength{\bibsep}{0pt plus 0.2ex}%
+  \bibliography{#1}%
+  \endgroup
+}
+
+% Tables: NIST-style header row (black background, bold white text).
+\PassOptionsToPackage{table}{xcolor}
+\newcommand{\mystmdtableheaderrow}{\rowcolor{black}}
+\newcommand{\mystmdtableheadercell}[1]{\textcolor{white}{\textbf{#1}}}
+
+% MystMD-generated imports (packages, acronyms, table/glossary defaults)
+[- IMPORTS -]
+
+%=====================================================================
+% Fonts
+%=====================================================================
+\usepackage{iftex}
+\usepackage{amsmath}
+\ifPDFTeX
+  \usepackage{cmap}
+  \usepackage[T1]{fontenc}
+  \usepackage{amsfonts}\usepackage{amssymb}\usepackage{bm}
+  \usepackage[english]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \usepackage{polyglossia}\setdefaultlanguage{english}
+\fi
+
+\newcommand{\setLMFonts}{%
+  \ifPDFTeX
+    \usepackage{lmodern}
+  \else
+    \setmainfont{Latin Modern Roman}[
+      SmallCapsFont={TeX Gyre Termes},
+      SmallCapsFeatures={Letters=SmallCaps},
+      Scale=MatchLowercase]
+    \setsansfont{Latin Modern Sans}[
+      SmallCapsFont={TeX Gyre Heros},
+      SmallCapsFeatures={Letters=SmallCaps},
+      Scale=MatchLowercase]
+    \setmonofont{Latin Modern Mono}[
+      SmallCapsFont={TeX Gyre Cursor},
+      SmallCapsFeatures={Letters=SmallCaps},
+      Scale=MatchLowercase]
+    \setmathfont{Latin Modern Math}
+  \fi
+  \renewcommand{\labelitemi}{\begingroup\rmfamily\textbullet\endgroup}%
+}
+
+\newcommand{\setLMSCPFonts}{%
+  \setLMFonts
+  \ifPDFTeX
+    \usepackage{sourcecodepro}
+  \else
+    \setmonofont{Source Code Pro}[
+      SmallCapsFont={TeX Gyre Cursor},
+      SmallCapsFeatures={Letters=SmallCaps},
+      Scale=MatchLowercase]
+  \fi
+}
+
+% Free lookalikes of the fonts NIST uses in Word (Carlito ~ Calibri).
+\newcommand{\setFreeWordFonts}{%
+  \ifPDFTeX
+    \usepackage{newtxtext,newtxmath}
+    \usepackage[sfdefault,lf]{carlito}
+    \renewcommand{\ttdefault}{fvm}
+  \else
+    \setmainfont{TeX Gyre Termes}
+    \setsansfont{Carlito}[Ligatures=TeX, Scale=MatchLowercase, Numbers=Lining]
+    \setmonofont[Scale=.88]{DejaVu Sans Mono}
+    \setmathfont{Libertinus Math}
+  \fi
+}
+
+\newcommand{\setGyreFonts}{%
+  \ifPDFTeX
+    \usepackage{tgtermes}\usepackage{tgheros}\usepackage{tgcursor}
+  \else
+    \setmainfont{TeX Gyre Termes}
+    \setsansfont{TeX Gyre Heros}
+    \setmonofont{TeX Gyre Cursor}
+    \setmathfont{TeX Gyre Termes Math}
+  \fi
+}
+
+\def\pubFontBundle{[-options.font_bundle-]}
+\usepackage{etoolbox}
+\usepackage{ifthen}
+\ifthenelse{\equal{\pubFontBundle}{LM}}{\setLMFonts}{}
+\ifthenelse{\equal{\pubFontBundle}{LMSCP}}{\setLMSCPFonts}{}
+\ifthenelse{\equal{\pubFontBundle}{FreeWord}}{\setFreeWordFonts}{}
+\ifthenelse{\equal{\pubFontBundle}{Gyre}}{\setGyreFonts}{}
+
+% NIST publications are set in the sans face.
+\renewcommand{\familydefault}{\sfdefault}
+
+%=====================================================================
+% Packages
+%=====================================================================
+\usepackage{graphicx}
+[# if not options.tagged_pdf #]
+% Without kernel tagging, graphicx has no alt= key; accept and ignore it
+% so mystmd-emitted \includegraphics[alt={...}] still compiles.
+\makeatletter\define@key{Gin}{alt}{}\makeatother
+[# endif #]
+\usepackage{xcolor}
+\usepackage[nopatch=footnote]{microtype}
+\usepackage{silence}
+\usepackage{ragged2e}
+\usepackage[multiple,flushmargin,bottom]{footmisc}
+\usepackage{xurl}
+\urlstyle{same}
+
+% Page geometry (matches the NIST Word template's margins).
+\usepackage{fancyhdr}
+\setlength{\topmargin}{-0.5in}
+\setlength{\headheight}{39.3pt}
+\setlength{\oddsidemargin}{0.25in}
+\setlength{\evensidemargin}{0.25in}
+\setlength{\textwidth}{6.0in}
+\setlength{\textheight}{8.5in}
+\fancyheadoffset{0pt}
+
+\usepackage[all]{nowidow}
+
+% Appendices: "Appendix A." in headings and ToC. mystmd's appendix plugin
+% emits a plain \appendix; extend it for both heading code paths (see the
+% sectioning block below for the tagged/classic split).
+\setcounter{secnumdepth}{4}
+\providecommand{\appendixname}{Appendix}
+\makeatletter
+\newcommand{\appendix@numberline}[1]{\appendixname~\origNumberline{#1}}
+\newcommand{\appendix@seccntformat}[1]{\appendixname~\csname the#1\endcsname.\quad}
+\g@addto@macro\appendix{%
+  \ifcsname l__head_level_int\endcsname
+    \EditInstance{heading}{section}{placement = top, number-format = \theheading., prefix = \appendixname}%
+  \else
+    \let\@seccntformat\appendix@seccntformat
+  \fi
+  \addtocontents{toc}{%
+    \protect\let\protect\origNumberline\protect\numberline
+    \protect\let\protect\numberline\protect\appendix@numberline
+  }%
+}
+\makeatother
+
+\usepackage{hyperref}
+\hypersetup{pdfencoding=auto}
+\usepackage{bookmark}
+\bookmarksetup{numbered,addtohook={\ifnum\bookmarkget{level}<2 \bookmarksetup{bold}\fi}}
+\makeatletter\renewcommand\Hy@numberline[1]{#1. }\makeatother
+
+\usepackage{tabularx}
+\usepackage{booktabs}
+\setlength{\extrarowheight}{4pt}
+\setlength{\aboverulesep}{2pt}
+\setlength{\belowrulesep}{2pt}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\hfuzz=1pt
+
+\usepackage{setspace}
+\usepackage{framed}
+\usepackage[edtable,mathlines]{lineno}
+\usepackage{enumitem}
+\SetEnumitemKey{nospace}{topsep=0pt, partopsep=0pt, parsep=0pt, itemsep=0pt}
+\usepackage{parskip}
+
+% Bibliography: natbib with the NIST techpubs BibTeX style.
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibsection}{}
+\setlength{\bibsep}{0pt}
+\AtBeginDocument{\bibliographystyle{./format/techpubs}}
+\providecommand{\addbibresource}[1]{\bibliography{}}
+\usepackage[format=hang,font=small,labelfont=bf]{caption}
+\captionsetup[table]{font={normalsize},labelfont=bf,labelsep=period,justification=raggedright}
+\captionsetup[figure]{font={normalsize},labelfont=bf,labelsep=period,justification=raggedright}
+\WarningFilter{caption}{Unused}
+\usepackage{imakeidx}
+\makeindex[columns=1, title=Index, intoc]
+\usepackage{needspace}
+\usepackage[breakable]{tcolorbox}
+
+%=====================================================================
+% Publication metadata (filled by jtex from myst.yml)
+%=====================================================================
+\newcommand{\pubnumber}{[-options.publication_identifier-]}
+\newcommand{\pubNumberOnly}{[-options.publication_number-]}
+[# if options.report_type == "interagency" #]
+\def\pubseries{Interagency Report}
+[# else #]
+\def\pubseries{Internal Report}
+[# endif #]
+\def\pubseriesCitation{Interagency or Internal Report}
+\def\pubSeriesAbbrev{IR}
+
+[# if doc.doi #]
+\newcommand{\simplePubDOI}{[-doc.doi-]}
+[# else #]
+\newcommand{\simplePubDOI}{10.6028/NIST.XXX.XXXX}
+[# endif #]
+\def\urlPubDOI{https://doi.org/\simplePubDOI}
+\def\hypPubDOI{\href{\urlPubDOI}{\simplePubDOI}}
+\def\hypUrlPubDOI{\url{\urlPubDOI}}
+
+\def\pubtitle{[-doc.title-]}
+\def\pubsubtitle{[-doc.subtitle-]}
+\def\ShortTitleOne{[-doc.short_title-]}
+\def\ShortTitleTwo{[-options.short_title_two-]}
+
+[# if options.publication_year #]
+\def\pubyear{[-options.publication_year-]}
+[# else #]
+\def\pubyear{Year}
+[# endif #]
+[# if options.publication_month #]
+\def\pubmonth{[-options.publication_month-]}
+[# else #]
+\def\pubmonth{Month}
+[# endif #]
+
+% Draft status. Drafts get line numbers, the public-comment block, and no
+% crossmark logo; finals get the crossmark and no line numbers.
+\newtoggle{IS_PUBLIC_DRAFT}
+[# if options.draft #]
+\toggletrue{IS_PUBLIC_DRAFT}
+[# else #]
+\togglefalse{IS_PUBLIC_DRAFT}
+[# endif #]
+[# if options.draft_stage #]
+\def\pubStage{[-options.draft_stage-]}
+[# else #]
+\def\pubStage{}
+[# endif #]
+
+[# if options.internal_header_text #]
+\def\internalDraftHeadText{\red{[-options.internal_header_text-]}}
+[# else #]
+\def\internalDraftHeadText{}
+[# endif #]
+
+% Cover-page signature block. These change with administrations, so they
+% are template options with current defaults (template.yml).
+\def\docPersonInCover{[-options.commerce_secretary-]}
+\def\nistPersonInCover{\restoline{[-options.nist_director-]}}
+
+% Comments / contact address.
+[# if options.comments_email #]
+\newcommand{\pubemail}{[-options.comments_email-]}
+[# elif options.publication_number #]
+\newcommand{\pubemail}{ir[-options.publication_number-]-comments@list.nist.gov}
+[# else #]
+\newcommand{\pubemail}{}
+[# endif #]
+
+%=====================================================================
+% Utility macros
+%=====================================================================
+\newcommand{\subtab}[2][c]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\newcommand{\restoline}[1]{\resizebox{\linewidth}{!}{#1}}
+\newcommand{\loosen}{\looseness=-1}
+
+\newcommand{\ifEmpty}[2]{\ifthenelse{\equal{}{#1}}{#2}{}}
+\newcommand{\ifNotEmpty}[2]{\ifthenelse{\equal{}{#1}}{}{#2}}
+\newcommand{\ifNotEmptyPrepend}[2]{\ifthenelse{\equal{}{#1}}{}{#2#1}}
+
+\newcommand{\orcidHyperref}[1]{\href{https://orcid.org/#1}{#1}}
+\newcommand{\emailto}[1]{\href{mailto:#1}{#1}}
+
+\definecolor{darkblue}{rgb}{0, 0, .5}
+\newcommand{\red}[1]{{\color[rgb]{1,0,0}#1}}
+
+% Small bold run-in headings used on the verso / history pages.
+\newcommand{\uparlabel}[3][.]{\vskip\parskip\phantomsection\pdfbookmark[3]{#2}{pdfbkm:#3}\textbf{#2#1}\label{#3}}
+\newcommand{\bkmheadinglabel}[3][3]{\vskip0pt\phantomsection\pdfbookmark[{#1}]{#2}{pdfbkm:#3}\textbf{#2}\label{#3}\vskip0pt}
+\newcommand{\bkmheadinglabelnosep}[3][3]{\bkmheadinglabel[{#1}]{#2}{#3}\vspace{-\parsep}}
+
+% Acronyms used by the boilerplate text.
+\newcommand{\NIST}{NIST}
+\newcommand{\ITLab}{ITL}
+\newcommand{\OMB}{OMB}
+\newcommand{\ORCID}{ORCID}
+\newcommand{\UnitedStatesDottedInitials}{U.S.}
+\newcommand{\dottedAcroUSCode}{U.S.C.}
+\newcommand{\acroDOI}{DOI}
+\newcommand{\UsStateMD}{MD}
+
+\graphicspath{{./images/gov-logos/}{./images/crossmark-logos/}{./images/}}
+
+%=====================================================================
+% Line numbers (drafts only)
+%=====================================================================
+\newtoggle{SHOW_LINE_NUMBERS}
+\iftoggle{IS_PUBLIC_DRAFT}{\toggletrue{SHOW_LINE_NUMBERS}}{\togglefalse{SHOW_LINE_NUMBERS}}
+
+\newcommand{\setlinenumbermargin}[1]{\iftoggle{SHOW_LINE_NUMBERS}{\renewcommand{\thelinenumber}{\arabic{linenumber}\hspace*{#1}}}{}}
+\newcommand{\conditionalinternallinenumbers}{\iftoggle{SHOW_LINE_NUMBERS}{\internallinenumbers}{}}
+\newcommand{\CIL}[1][0pt]{\setlinenumbermargin{#1}\conditionalinternallinenumbers}
+\iftoggle{SHOW_LINE_NUMBERS}{\linenumbers}{\renewcommand{\thelinenumber}{}}
+
+%=====================================================================
+% Sectioning
+%=====================================================================
+\providecommand{\fontSizeSections}{\Large}
+\providecommand{\fontSizeSubsections}{\large}
+\providecommand{\fontSizeSubsubsections}{\normalsize}
+\providecommand{\fontSizeParagraphs}{\normalsize}
+\providecommand{\fontSizeSubparagraphs}{\normalsize}
+\def\fontSizeTitle{\huge}
+\def\fontSizeSubtitle{\Large}
+
+\makeatletter
+\ifcsname l__head_level_int\endcsname
+  % Tagged kernel: headings are typeset via heading templates, which
+  % bypass \@startsection and \@seccntformat entirely. Customize the
+  % kernel's heading instances instead (the defaults already match the
+  % classic sizes below): trailing dot after numbers, and every \section
+  % — numbered or starred, including References and appendices — starts
+  % on a new page (NIST style).
+  \EditInstance{heading}{section}{placement = top, number-format = \theheading.}
+  \EditInstance{heading}{subsection}{number-format = \theheading.}
+  \EditInstance{heading}{subsubsection}{number-format = \theheading.}
+  \EditInstance{heading}{paragraph}{number-format = \theheading.}
+  \EditInstance{heading}{subparagraph}{number-format = \theheading.}
+  % The caption package is bypassed under tagging too; set the NIST
+  % caption format ("Table 1. Caption", bold label) directly.
+  \AtBeginDocument{\long\def\@makecaption#1#2{%
+    \vskip\abovecaptionskip
+    \sbox\@tempboxa{\normalsize\textbf{#1.} #2}%
+    \ifdim \wd\@tempboxa >\hsize
+      {\normalsize\RaggedRight\textbf{#1.} #2\par}%
+    \else
+      \global\@minipagefalse
+      \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi
+    \vskip\belowcaptionskip}}
+\else
+  % Classic path (tagged_pdf: false, or pdflatex): \@startsection
+  % sectioning with NIST sizes, trailing number dot, and a new page
+  % before every top-level section.
+  \renewcommand{\section}{\clearpage\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}{\normalfont\fontSizeSections\bfseries}}
+  \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\fontSizeSubsections\bfseries}}
+  \renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}{-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\fontSizeSubsubsections\bfseries}}
+  \renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\fontSizeParagraphs\bfseries}}
+  \renewcommand{\subparagraph}{\@startsection{subparagraph}{5}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\fontSizeSubparagraphs\bfseries}}
+  \renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\quad}
+\fi
+
+% Automatic ToC entries for unnumbered (starred) sections in the main
+% content: mystmd emits \section*{References} etc., which should appear
+% in the ToC. Off during front matter, enabled at mainmatter. Implemented
+% as a wrapper so it works in both heading code paths.
+\newtoggle{AUTO_TOC_UNNUMBERED_SECTIONS}
+\togglefalse{AUTO_TOC_UNNUMBERED_SECTIONS}
+
+% \NewCommandCopy (not \let): \section may be an ltcmd-defined robust
+% command under the tagged kernel; \let would recurse after the renew.
+\NewCommandCopy{\NIST@basesection}{\section}
+\NewCommandCopy{\NIST@basesubsection}{\subsection}
+\RenewDocumentCommand{\section}{s o m}{%
+  \IfBooleanTF{#1}
+    {\NIST@basesection*{#3}%
+     \iftoggle{AUTO_TOC_UNNUMBERED_SECTIONS}{\phantomsection\addcontentsline{toc}{section}{#3}}{}}
+    {\IfNoValueTF{#2}{\NIST@basesection{#3}}{\NIST@basesection[{#2}]{#3}}}}
+\RenewDocumentCommand{\subsection}{s o m}{%
+  \IfBooleanTF{#1}
+    {\NIST@basesubsection*{#3}%
+     \iftoggle{AUTO_TOC_UNNUMBERED_SECTIONS}{\phantomsection\addcontentsline{toc}{subsection}{#3}}{}}
+    {\IfNoValueTF{#2}{\NIST@basesubsection{#3}}{\NIST@basesubsection[{#2}]{#3}}}}
+
+% Footnote marks are never preceded by a space: mystmd emits
+% "\footnote{..} \footnote{..}" with intervening spaces, which both floats
+% the mark off the text and defeats the multiple-footnote comma separator
+% (footmisc's kern-marker detection under the tagged kernel breaks if any
+% glue intervenes). Stripping the glue fixes both, so adjacent footnotes
+% render as "1,2". Installed at begin-document so it wraps whatever
+% \footnote the footnote machinery has finalized.
+\AtBeginDocument{%
+  \NewCommandCopy{\NIST@basefootnote}{\footnote}%
+  \RenewDocumentCommand{\footnote}{o m}{%
+    \ifhmode\unskip\fi
+    \IfNoValueTF{#1}{\NIST@basefootnote{#2}}{\NIST@basefootnote[{#1}]{#2}}}%
+}
+\makeatother
+
+% Front-matter headings (Abstract, Foreword, ...): unnumbered section
+% with an explicit ToC entry and label. The ToC entry is added after the
+% heading so its page number is correct (the heading may change pages).
+\newcommand{\fmsection}[2]{%
+  \section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}\label{#2}}
+
+%=====================================================================
+% ToC appearance
+%=====================================================================
+\let\savenumberline\numberline
+\def\numberline#1{\savenumberline{#1.}}
+
+\makeatletter
+\renewcommand{\l@figure}[2]{\begingroup
+  \renewcommand{\numberline}[2]{\textbf{Figure~##1. }##2}\@dottedtocline{1}{0em}{2em}{#1}{#2}\endgroup}
+\renewcommand{\l@table}[2]{\begingroup
+  \renewcommand{\numberline}[2]{\textbf{Table~##1. }##2}\@dottedtocline{1}{0em}{2em}{#1}{#2}\endgroup}
+\renewcommand{\l@section}[2]{%
+  \addpenalty{-\@highpenalty}%
+  \addvspace{1.0em \@plus\p@}%
+  \@dottedtocline{1}{0em}{2.0em}{\bfseries #1}{\bfseries #2}%
+}
+\makeatother
+
+\setcounter{tocdepth}{4}
+\let\tops\texorpdfstring
+\newcommand{\listbkm}[2]{\tops{\pdfbookmark[2]{#1}{bkm:#2}\hfill\Large\bfseries #1\hfill\null}{#1}}
+\AfterEndPreamble{%
+  \renewcommand{\contentsname}{\listbkm{Table of Contents}{toc}}%
+  \renewcommand{\listfigurename}{\listbkm{List of Figures}{lof}}%
+  \renewcommand{\listtablename}{\listbkm{List of Tables}{lot}}%
+}
+
+%=====================================================================
+% Headers and footers
+%=====================================================================
+\newcommand{\myHeaderLeft}{{\footnotesize\subtab[l]{\pubnumber\iftoggle{IS_PUBLIC_DRAFT}{\ifNotEmpty{\pubStage}{~(\pubStage)}}{}\\\pubmonth~\pubyear}}}
+\newcommand{\myHeaderRight}{{\footnotesize\subtab[r]{\ShortTitleOne\\\ifNotEmpty{\ShortTitleTwo}{\ShortTitleTwo}}}}
+
+\newcommand{\pageStyleEmpty}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\pageStyleAddHeader}{%
+  \fancyhead[l]{\myHeaderLeft}%
+  \fancyhead[r]{\myHeaderRight}}
+\newcommand{\pageStyleAddFooter}{\fancyfoot[c]{\thepage}}
+\newcommand{\pageStyleHeadersAndFooter}{\pageStyleEmpty\pageStyleAddHeader\pageStyleAddFooter}
+
+\fancypagestyle{headersandpagenumber}{\pageStyleHeadersAndFooter}
+\fancypagestyle{firstCover}{\pageStyleEmpty\ifNotEmpty{\internalDraftHeadText}{\fancyhead[r]{\normalsize\internalDraftHeadText}}}
+\fancypagestyle{secondCover}{\pageStyleEmpty}
+\fancypagestyle{plain}{\pageStyleHeadersAndFooter}
+\AtBeginDocument{\addtocontents{toc}{\protect\thispagestyle{headersandpagenumber}\protect\pagestyle{headersandpagenumber}}}
+\fancypagestyle{authorityPages}{\pageStyleEmpty\pageStyleAddHeader}
+\fancypagestyle{frontmatterAfterCovers}{\pagenumbering{roman}\pageStyleHeadersAndFooter}
+\fancypagestyle{mainmatter}{\pagenumbering{arabic}\pageStyleAddHeader\pageStyleAddFooter\bookmarksetup{open=true}}
+
+\newcommand{\initiateFrontmatterAfterCovers}{%
+  \newpage
+  \thispagestyle{frontmatterAfterCovers}\pagestyle{frontmatterAfterCovers}%
+  \setcounter{page}{1}}
+
+% Crossmark "Check for Updates" logo: final publications only.
+\newcommand{\logocross}{}
+\iftoggle{IS_PUBLIC_DRAFT}{}{%
+  \renewcommand{\logocross}{\smash{\makebox[0pt][r]{\raisebox{.495in}{\href{https://crossmark.crossref.org/dialog/?doi=\simplePubDOI}{\includegraphics[width=.9in,alt={Crossmark logo: check for updates}]{CROSSMARK-logo-square-grays.pdf}}}\hspace*{.22in}}}}%
+}
+
+%=====================================================================
+% Official boilerplate (SP 800 series)
+%=====================================================================
+\newenvironment{boxOfficialParagraphs}[1][]{%
+  \nolinenumbers
+  \begin{tcolorbox}[sharp corners, colback=gray!12.5, colframe=gray!15,left=.5em,right=.5em,top=.4em,bottom=.4em,#1]%
+  \CIL[1.5em]\setlength{\parskip}{.55em}\footnotesize
+}{\end{tcolorbox}\vskip0pt\CIL}
+
+\newcommand{\printOfficialBox}[3]{%
+  \ifNotEmpty{#2}{\vskip.75em
+    \begin{boxOfficialParagraphs}\bkmheadinglabel{#1}{#3}\vskip-.25em#2\loosen\end{boxOfficialParagraphs}}}
+
+\def\disclaimerAuthorityHead{Authority}
+\def\disclaimerAuthorityText{%
+  This publication has been developed by \NIST\ in accordance with its statutory responsibilities under the Federal Information Security Modernization Act (FISMA) of 2014, 44 \dottedAcroUSCode\ § 3551 et seq., Public Law (P.L.) 113-283. \NIST\ is responsible for developing information security standards and guidelines, including minimum requirements for federal information systems, but such standards and guidelines shall not apply to national security systems without the express approval of appropriate federal officials exercising policy authority over such systems. This guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130.
+
+  Nothing in this publication should be taken to contradict the standards and guidelines made mandatory and binding on federal agencies by the Secretary of Commerce under statutory authority. Nor should these guidelines be interpreted as altering or superseding the existing authorities of the Secretary of Commerce, Director of the \OMB, or any other federal official. This publication may be used by nongovernmental organizations on a voluntary basis and is not subject to copyright in the United States. Attribution would, however, be appreciated by \NIST.}
+
+\def\disclaimerReportsCSTHead{Reports on Computer Systems Technology}
+\def\disclaimerReportsCSTText{The Information Technology Laboratory (ITL) at the National Institute of Standards and Technology (NIST) promotes the \UnitedStatesDottedInitials\ economy and public welfare by providing technical leadership for the Nation's measurement and standards infrastructure. \ITLab\ develops tests, test methods, reference data, proof of concept implementations, and technical analyses to advance the development and productive use of information technology. \ITLab's responsibilities include the development of management, administrative, technical, and physical standards and guidelines for the cost-effective security and privacy of other than national security-related information in federal information systems.}
+
+\def\disclaimerOtherPubsHead{References to Other Publications}
+\def\disclaimerOtherPubsText{%
+  There may be references in this publication to other publications currently under development by \NIST\ in accordance with its assigned statutory responsibilities. The information in this publication, including concepts and methodologies, may be used by federal agencies even before the completion of such companion publications. Thus, until each publication is completed, current requirements, guidelines, and procedures, where they exist, remain operative. For planning and transition purposes, federal agencies may wish to closely follow the development of these new publications by \NIST.
+
+  Organizations are encouraged to review all draft publications during public comment periods and provide feedback to \NIST. Many \NIST\ cybersecurity publications, other than the ones noted above, are available at \href{https://csrc.nist.gov/publications}{https://csrc.nist.gov/publications}.}
+
+\def\disclaimerEquipmentsHead{Non-Endorsement Disclaimer}
+\def\disclaimerEquipmentsText{Certain equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by \NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.}
+
+% Patent section (options.patent_disclosure: call | claims-none | claims-some)
+\def\patentsSectionTitle{}
+\def\patentsSectionLabel{}
+\def\patentsSectionText{}
+[# if options.patent_disclosure == "call" #]
+\def\patentsSectionTitle{Call for Patent Claims}
+\def\patentsSectionLabel{pre:call-patent-claims}
+\def\patentsSectionText{This public review includes a call for information on essential patent claims (claims whose use would be required for compliance with the guidance or requirements in this Information Technology Laboratory (ITL) draft publication). Such guidance and/or requirements may be directly stated in this \ITLab\ Publication or by reference to another publication. This call also includes disclosure, where known, of the existence of pending \UnitedStatesDottedInitials\ or foreign patent applications relating to this \ITLab\ draft publication and of any relevant unexpired \UnitedStatesDottedInitials\ or foreign patents.\loosen
+
+  \ITLab\ may require from the patent holder, or a party authorized to make assurances on its behalf, in written or electronic form, either:
+
+  \begin{enumerate}
+    \item assurance in the form of a general disclaimer to the effect that such party does not hold and does not currently intend holding any essential patent claim(s); or
+    \item assurance that a license to such essential patent claim(s) will be made available to applicants desiring to utilize the license for the purpose of complying with the guidance or requirements in this \ITLab\ draft publication either:
+    \begin{enumerate}
+      \item under reasonable terms and conditions that are demonstrably free of any unfair discrimination; or
+      \item without compensation and under reasonable terms and conditions that are demonstrably free of any unfair discrimination.
+    \end{enumerate}
+  \end{enumerate}
+
+  Such assurance shall indicate that the patent holder (or third party authorized to make assurances on its behalf) will include in any documents transferring ownership of patents subject to the assurance, provisions sufficient to ensure that the commitments in the assurance are binding on the transferee, and that the transferee will similarly include appropriate provisions in the event of future transfers with the goal of binding each successor-in-interest.\loosen
+
+  The assurance shall also indicate that it is intended to be binding on successors-in-interest regardless of whether such provisions are included in the relevant transfer documents.
+
+  Such statements should be addressed to: \emailto{\pubemail}}
+[# elif options.patent_disclosure == "claims-none" #]
+\def\patentsSectionTitle{Patent Disclosure Notice}
+\def\patentsSectionLabel{pre:patent-disclosure-none}
+\def\patentsSectionText{NOTICE: \ITLab\ has requested that holders of patent claims whose use may be required for compliance with the guidance or requirements of this publication disclose such patent claims to \ITLab. However, holders of patents are not obligated to respond to \ITLab\ calls for patents and \ITLab\ has not undertaken a patent search in order to identify which, if any, patents may apply to this publication.\loosen
+
+  As of the date of publication and following call(s) for the identification of patent claims whose use may be required for compliance with the guidance or requirements of this publication, no such patent claims have been identified to \ITLab.\loosen
+
+  No representation is made or implied by \ITLab\ that licenses are not required to avoid patent infringement in the use of this publication.\loosen}
+[# elif options.patent_disclosure == "claims-some" #]
+\def\patentsSectionTitle{Patent Disclosure Notice}
+\def\patentsSectionLabel{pre:patent-disclosure-some}
+\def\patentsSectionText{NOTICE: The Information Technology Laboratory (ITL) has requested that holders of patent claims whose use may be required for compliance with the guidance or requirements of this publication disclose such patent claims to \ITLab. However, holders of patents are not obligated to respond to \ITLab\ calls for patents and \ITLab\ has not undertaken a patent search in order to identify which, if any, patents may apply to this publication.\loosen
+
+  Following the \ITLab\ call for the identification of patent claims whose use may be required for compliance with the guidance or requirements of this publication, notice of one or more such claims has been received.\loosen
+
+  By publication, no position is taken by \ITLab\ with respect to the validity or scope of any patent claim or of any rights in connection therewith. The known patent holder(s) has (have), however, provided to \NIST\ a letter of assurance stating either (1) a general disclaimer to the effect that it does (they do) not hold and does (do) not currently intend holding any essential patent claim(s), or (2) that it (they) will negotiate royalty-free or royalty-bearing licenses with other parties on a demonstrably nondiscriminatory basis with reasonable terms and conditions.\loosen
+
+  Details may be obtained from \emailto{\pubemail}.\loosen
+
+  No representation is made or implied that this is the only license that may be required to avoid patent infringement in the use of this publication.\loosen}
+[# endif #]
+
+%=====================================================================
+% Front-matter parts (from myst parts)
+%=====================================================================
+\newcommand{\pubabstract}{[-parts.abstract-]}
+\newcommand{\keywords}{[- doc.keywords | join("; ") -]}
+
+\newtoggle{SHOW_FOREWORD}
+[# if parts.foreword #]
+\toggletrue{SHOW_FOREWORD}
+\newcommand{\textForeword}{[-parts.foreword-]}
+[# else #]
+\togglefalse{SHOW_FOREWORD}
+\newcommand{\textForeword}{}
+[# endif #]
+
+\newtoggle{SHOW_PREFACE}
+[# if parts.preface #]
+\toggletrue{SHOW_PREFACE}
+\newcommand{\textPreface}{[-parts.preface-]}
+[# else #]
+\togglefalse{SHOW_PREFACE}
+\newcommand{\textPreface}{}
+[# endif #]
+
+\newtoggle{SHOW_ACKS}
+[# if parts.acknowledgments #]
+\toggletrue{SHOW_ACKS}
+\newcommand{\textAcknowledgments}{[-parts.acknowledgments-]}
+[# else #]
+\togglefalse{SHOW_ACKS}
+\newcommand{\textAcknowledgments}{}
+[# endif #]
+
+\newtoggle{SHOW_NOTE_TO_REVIEWERS}
+[# if parts.note_to_reviewers #]
+\toggletrue{SHOW_NOTE_TO_REVIEWERS}
+\newcommand{\textNoteToReviewers}{[-parts.note_to_reviewers-]}
+[# else #]
+\togglefalse{SHOW_NOTE_TO_REVIEWERS}
+\newcommand{\textNoteToReviewers}{}
+[# endif #]
+
+\newtoggle{SHOW_NOTE_TO_READERS}
+[# if parts.note_to_readers #]
+\toggletrue{SHOW_NOTE_TO_READERS}
+\newcommand{\textNoteToReaders}{[-parts.note_to_readers-]}
+[# else #]
+\togglefalse{SHOW_NOTE_TO_READERS}
+\newcommand{\textNoteToReaders}{}
+[# endif #]
+
+\newtoggle{SHOW_AUTH_CONTRIBS}
+[# if parts.author_contributions #]
+\toggletrue{SHOW_AUTH_CONTRIBS}
+\newcommand{\textAuthorContributions}{[-parts.author_contributions-]}
+[# else #]
+\togglefalse{SHOW_AUTH_CONTRIBS}
+\newcommand{\textAuthorContributions}{}
+[# endif #]
+
+\newcommand{\printFmForeword}{\iftoggle{SHOW_FOREWORD}{\fmsection{Foreword}{fm:foreword}\textForeword}{}}
+\newcommand{\printFmPreface}{\iftoggle{SHOW_PREFACE}{\fmsection{Preface}{fm:preface}\textPreface}{}}
+\newcommand{\printFmAcks}{\iftoggle{SHOW_ACKS}{\fmsection{Acknowledgments}{fm:acks}\textAcknowledgments}{}}
+\newcommand{\printFmNoteRevs}{\iftoggle{SHOW_NOTE_TO_REVIEWERS}{\fmsection{Note to Reviewers}{fm:note-to-reviewers}\textNoteToReviewers}{}}
+\newcommand{\printFmNoteReaders}{\iftoggle{SHOW_NOTE_TO_READERS}{\fmsection{Note to Readers}{fm:note-to-readers}\textNoteToReaders}{}}
+
+%=====================================================================
+% PDF metadata
+%=====================================================================
+\hypersetup{colorlinks, allcolors=darkblue}
+\hypersetup{
+  pdfdisplaydoctitle, linktoc=all,
+  pdftitle={\pubnumber: \pubtitle},
+  pdfauthor={[# for author in doc.authors #][- author.name -][# if not loop.last #], [# endif #][# endfor #]},
+  pdfsubject={NIST Interagency or Internal Report},
+  pdfkeywords={\keywords},
+  pdfinfo={
+    Publication Identifier = {\pubnumber},
+    Publication Series = {\NIST\ \pubseries},
+  }
+}
+
+%=====================================================================
+% Admonition boxes: restyle the framed environment (used by mystmd
+% admonitions) as a breakable tcolorbox.
+%=====================================================================
+\newcommand{\FramedNeedLines}{18}
+\newtcolorbox{FramedTColorBox}{%
+  breakable,
+  noparskip,
+  colback=gray!8,
+  colframe=black,
+  boxrule=0.8pt,
+  arc=0pt,
+  left=4pt,right=4pt,top=4pt,bottom=4pt,
+  boxsep=0pt,
+  before={\par\vspace{4pt}\needspace{\FramedNeedLines\baselineskip}},
+  after={\par\vspace{4pt}},
+  before upper={\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}},
+}
+\makeatletter
+\let\FramedOrig@textbf\textbf
+\let\FramedOrig@acrshort\acrshort
+\let\FramedOrig@acrlong\acrlong
+\let\FramedOrig@acrfull\acrfull
+\renewenvironment{framed}{%
+  \begin{FramedTColorBox}%
+  \setstretch{1}%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  % First \\ switches to \small (title line larger), then restores \\
+  \let\FramedOrig@newline\\%
+  \gdef\\{\FramedOrig@newline[8pt]\small\global\let\\\FramedOrig@newline}%
+  \setlength{\topsep}{2pt}%
+  \setlength{\partopsep}{0pt}%
+  \setlength{\itemsep}{1pt}%
+  \setlength{\parsep}{0pt}%
+  \gdef\textbf##1{{\bfseries ##1}}%
+  % Non-indexing acronym forms inside boxes (avoids glossary encap clashes)
+  \gdef\acrshort##1{\glsentryshort{##1}}%
+  \gdef\acrlong##1{\glsentrylong{##1}}%
+  \gdef\acrfull##1{\glsentryshort{##1} (\glsentrylong{##1})}%
+}{%
+  \global\let\textbf\FramedOrig@textbf
+  \global\let\acrshort\FramedOrig@acrshort
+  \global\let\acrlong\FramedOrig@acrlong
+  \global\let\acrfull\FramedOrig@acrfull
+  \end{FramedTColorBox}%
+}
+\makeatother
+
+%=====================================================================
+\begin{document}
+
+%---------------------------------------------------------------------
+% Cover
+%---------------------------------------------------------------------
+\pagenumbering{Alph}
+\begingroup
+\pdfbookmark[1]{Frontmatter}{pdfbkm:frontmatter}\pdfbookmark[2]{\pubnumber~(Cover)}{pdfbkm:cover}\thispagestyle{firstCover}
+\raggedleft
+\logocross\hfill{\LARGE\textbf{\NIST\ \pubseries}\\\textbf{\pubnumber}}
+
+\vskip1em{\fontSizeTitle\textbf{\pubtitle}}\vskip.25em
+\ifNotEmpty{\pubsubtitle}{{\setstretch{1}\fontSizeSubtitle\bfseries\itshape\pubsubtitle}\vskip.25em}
+\ifNotEmpty{\pubStage}{{\large(\pubStage)}\vskip.25em}
+
+\vfill{\large
+[# for author in doc.authors #][- author.name -]\\
+[# endfor #]}
+
+\vfill\vfill\normalsize
+This publication is available free of charge from:
+\\\hypUrlPubDOI\\
+\vfill
+\includegraphics[alt={NIST logo: National Institute of Standards and Technology, U.S. Department of Commerce},trim=0 0 0.52in 0,clip,width=4in]{NIST-logo.pdf}
+\vskip0pt
+\endgroup
+
+%---------------------------------------------------------------------
+% Title page
+%---------------------------------------------------------------------
+\newpage\refstepcounter{page}
+\thispagestyle{secondCover}
+\pdfbookmark[2]{\pubnumber~(Title Page)}{pdfbkm:title-page}\begingroup
+\raggedleft
+{\LARGE\textbf{\NIST\ \pubseries}\\\textbf{\pubnumber}}
+
+\vspace{12pt}{\fontSizeTitle\textbf{\pubtitle}}\vskip.25em
+\ifNotEmpty{\pubsubtitle}{{\setstretch{1}\fontSizeSubtitle\bfseries\itshape\pubsubtitle}\vskip.25em}
+\ifNotEmpty{\pubStage}{{\large(\pubStage)}\vskip.25em}
+
+[# if doc.affiliations and doc.affiliations | length == 1 #]
+% Single shared affiliation: same inline author line, but without
+% superscript indices; affiliation line below without the index.
+\vfill{\large
+[# for author in doc.authors #][- author.name -][# if not loop.last #], [# endif #][# endfor #]}
+\vskip1em{\footnotesize
+[# if doc.affiliations[0].department #][- doc.affiliations[0].department -], [# endif #][- doc.affiliations[0].name -][# if doc.affiliations[0].city #], [- doc.affiliations[0].city -][# endif #][# if doc.affiliations[0].state #], [- doc.affiliations[0].state -][# endif #][# if doc.affiliations[0].country #], [- doc.affiliations[0].country -][# endif #]}
+[# else #]
+% Multiple affiliations: authors on one line with superscript indices,
+% indexed affiliation lines below.
+\vfill{\large
+[# for author in doc.authors #]\mbox{[- author.name -]\,\textsuperscript{[- author.affiliations | join(",", "index") -]}}[# if not loop.last #], [# endif #]
+[# endfor #]}
+\vskip1em{\footnotesize
+[# for affiliation in doc.affiliations #]\textsuperscript{[- affiliation.index -]} [# if affiliation.department #][- affiliation.department -], [# endif #][- affiliation.name -][# if affiliation.city #], [- affiliation.city -][# endif #][# if affiliation.state #], [- affiliation.state -][# endif #][# if affiliation.country #], [- affiliation.country -][# endif #]\\[.25em]
+[# endfor #]}
+[# endif #]
+
+\vfill\vfill\normalsize
+This publication is available free of charge from:\\
+\hypUrlPubDOI\\ \vfill
+
+\subtab[c]{\makebox[0.2\linewidth][c]{\pubmonth~\pubyear}\\
+  \includegraphics[alt={Department of Commerce seal},width=0.2\linewidth]{DoC-logo.pdf}}
+
+\vfill\footnotesize \UnitedStatesDottedInitials\ Department of Commerce\\
+\textit{\docPersonInCover}\\ \vspace{.5em}
+National Institute of Standards and Technology\\
+\textit{\nistPersonInCover}
+\endgroup
+
+%---------------------------------------------------------------------
+% Verso: series note, authority, disclaimers, patents
+%---------------------------------------------------------------------
+\newpage
+\begingroup\footnotesize
+\thispagestyle{authorityPages}\pagestyle{authorityPages}
+\phantomsection\label{pre:disclaimer-page}
+\pdfbookmark[2]{Verso}{pdfbkm:pre:verso}
+\justifying\setlength{\parindent}{0pt}
+
+\uparlabel[:]{\NIST\ Technical Series Publications}{pre:pub-series}
+\url{https://www.nist.gov/nist-research-library/nist-publications}
+
+\printOfficialBox{\disclaimerAuthorityHead}{\disclaimerAuthorityText}{verso:authority}
+\printOfficialBox{\disclaimerReportsCSTHead}{\disclaimerReportsCSTText}{verso:reports-cst}
+\printOfficialBox{\disclaimerOtherPubsHead}{\disclaimerOtherPubsText}{verso:guidance-and-other-pubs}
+\printOfficialBox{\disclaimerEquipmentsHead}{\disclaimerEquipmentsText}{verso:disclaimer-equipments}
+
+\ifNotEmpty{\patentsSectionText}{\vskip.75em
+  \begin{boxOfficialParagraphs}
+  \bkmheadinglabel{\patentsSectionTitle}{\patentsSectionLabel}\vskip.25em\patentsSectionText
+  \end{boxOfficialParagraphs}}
+
+\endgroup
+
+%---------------------------------------------------------------------
+% Publication history, citation, ORCID iDs, contact
+%---------------------------------------------------------------------
+\vskip.25em\vfill
+\thispagestyle{authorityPages}\pagestyle{authorityPages}
+\phantomsection\label{pre:context-and-contacts-page}
+\begingroup\footnotesize
+
+[# if (options.draft and options.draft_stage) or options.erb_approval_date or options.supersedes #]
+\bkmheadinglabelnosep{Publication History}{pre:pub-history}\vskip.5em
+\iftoggle{IS_PUBLIC_DRAFT}{\ifNotEmpty{\pubStage}{The present version is the \pubStage.\\}}{}
+[# if options.erb_approval_date #]
+Approved by the \NIST\ Editorial Review Board on [-options.erb_approval_date-].\\
+[# endif #]
+[# if options.supersedes #]
+Supersedes [-options.supersedes-][# if options.supersedes_doi #], \acroDOI:\hypDOI{[-options.supersedes_doi-]}[# endif #]
+[# endif #]
+
+\vspace{1.5em}
+[# endif #]
+\bkmheadinglabelnosep{Suggested Citation}{pre:how-to-cite}\vskip.5em
+[# for author in doc.authors #][- author.name -][# if not loop.last #], [# endif #][# endfor #] (\pubyear).
+\pubtitle\ifNotEmptyPrepend{\pubsubtitle}{: }.
+(National Institute of Standards and Technology, Gaithersburg, \UsStateMD)
+\NIST\ \pubseriesCitation\ (\pubSeriesAbbrev)
+\pubNumberOnly\ifEmpty{\pubStage}{.}\ifNotEmpty{\pubStage}{ (\pubStage).}
+\acroDOI:\hypPubDOI\loosen
+\vskip1.25em
+
+\bkmheadinglabelnosep{Author Names and \ORCID\ Identifiers}{pre:author-orcids}\vskip.5em
+[# set orcidsep = joiner("; ") #]
+[# for author in doc.authors #][# if author.orcid #][- orcidsep() -][- author.name -] (\orcidHyperref{[- author.orcid -]})[# endif #][# endfor #].
+
+\iftoggle{SHOW_AUTH_CONTRIBS}{\vskip1.25em
+\bkmheadinglabelnosep{Author Contributions}{pre:author-contributions}\vskip.5em
+\textAuthorContributions}{}
+
+\vskip0em\vfill
+\iftoggle{IS_PUBLIC_DRAFT}{%
+\uparlabel[:]{Public Comments Period}{pre:pub-comments-period}
+[# if options.comment_period_start and options.comment_period_end #]
+[-options.comment_period_start-] -- [-options.comment_period_end-]
+[# endif #]
+
+\vspace{-1em}\uparlabel[:]{Public Comments Contact}{pre:submit-comments}
+\ifNotEmpty{\pubemail}{\href{mailto:\pubemail?subject=Comments on \pubnumber}{\pubemail}}
+
+\vspace{-.25em}
+\textbf{All comments are subject to release under the Freedom of Information Act (FOIA)}
+}{%
+\uparlabel[:]{Contact Information}{pre:contact-info} \ifNotEmpty{\pubemail}{\emailto{\pubemail}}
+}
+
+\endgroup
+
+%---------------------------------------------------------------------
+% Abstract and keywords
+%---------------------------------------------------------------------
+\initiateFrontmatterAfterCovers
+\setstretch{1.12}
+
+\pdfbookmark[2]{Abstract page}{pdfbkm:pre:abstract-page}
+\justifying\setlength{\parindent}{0pt}
+
+\fmsection{Abstract}{fm:abstract}\pubabstract\loosen
+
+[# if doc.keywords #]
+\phantomsection\pdfbookmark[2]{Keywords}{pdfbkm:keywords}\subsection*{Keywords}
+\keywords.\loosen
+[# endif #]
+
+%---------------------------------------------------------------------
+% Table of contents, lists of figures/tables
+%---------------------------------------------------------------------
+\pagebreak
+\begingroup
+\setstretch{1.1}
+\tableofcontents
+[# if options.lof #]
+\listoffigures
+[# endif #]
+[# if options.lot #]
+\listoftables
+[# endif #]
+\endgroup
+
+%---------------------------------------------------------------------
+% Optional front matter
+%---------------------------------------------------------------------
+\printFmForeword
+\printFmPreface
+\printFmAcks
+\printFmNoteRevs
+\printFmNoteReaders
+
+%---------------------------------------------------------------------
+% Main content
+%---------------------------------------------------------------------
+\newpage\thispagestyle{mainmatter}\pagestyle{mainmatter}
+\toggletrue{AUTO_TOC_UNNUMBERED_SECTIONS}
+
+[-CONTENT-]
+
+\end{document}

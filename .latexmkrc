@@ -1,11 +1,16 @@
 $lualatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 
-# If you're using bibtex (as in your command list)
 $bibtex = 'bibtex %O %B';
 
-# Tell latexmk how to build glossaries
+# Glossaries: main glossary (.glo -> .gls) AND acronyms (.acn -> .acr).
+# Without the acn/acr dep, makeglossaries never runs for acronym-only
+# documents and \mystmdprintacronyms renders an empty list.
 add_cus_dep('glo', 'gls', 0, 'makeglossaries');
+add_cus_dep('acn', 'acr', 0, 'makeglossaries');
 sub makeglossaries {
   my ($base_name, $path) = fileparse( $_[0] );
-  return system("makeglossaries \"$base_name\"");
+  pushd $path;
+  my $return = system("makeglossaries", $base_name);
+  popd;
+  return $return;
 }
