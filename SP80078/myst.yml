@@ -29,8 +29,10 @@ project:
     - type: javascript
       path: ../plugins/disableNumberingPlugin.mjs
   banner: ./nist-campus5.jpg
+  downloads:
+    - file: ./sp800-78-dev.pdf
+      title: Download PDF
 site:
-  base_url: /SP800-78
   options:
     style: ./NISTTechPubs.css
     numbered_references: true

@@ -69,7 +69,10 @@ This section includes an example of a figure!  While images can be embedded usin
 Proofing Process
 ```
 
-Cross references to figures and other targets can be done in different ways.  The previous paragraph used Markdown-style syntax.  You can also reference @fig_proofing_process using shorthand.
+Cross references to figures and other targets can be done in different ways.  The previous paragraph used Markdown-style syntax.  You can also reference @fig_proofing_process using shorthand. 
+
+One new feature is the glossary, which can have terms like {term}`activation`. Or {term}`account recovery`.
+
 
 ### A Second Subsection
 
@@ -99,8 +102,8 @@ You can include tables, too.
 
 You can do long tables, too. Hopefully.
 
-```{table} Periodic Table of Elements (Multipage)
-:label: tbl-elements
+```{table} Periodic Table of Elements
+:label: table-elements
 :multipage: true
 
 | Z  | Symbol | Element       | Group | Period | Block | Atomic Mass   |
@@ -368,6 +371,8 @@ Version, Release Date, Type, Notes
 
 [@FIPS1402] contains requirements for cryptographic modules.
 
+
+
 ## References {.nonumber}
 
 :::{bibliography}
@@ -399,6 +404,11 @@ CN
 : Common Name
 :::
 
+term
+: definition
+
+test
+: test
 
 
 ## Glossary
