@@ -1,0 +1,7 @@
+\thispagestyle {headersandpagenumber}\pagestyle {headersandpagenumber}
+\xpg@aux {}{english}
+\contentsline {section}{Abstract}{i}{section*.15}%
+\contentsline {section}{\numberline {1}First Section}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}A Subsection}{1}{subsection.1.1}%
+\let \origNumberline \numberline \let \numberline \appendix@numberline 
+\contentsline {section}{\numberline {A}Acronyms}{2}{appendix.A}%

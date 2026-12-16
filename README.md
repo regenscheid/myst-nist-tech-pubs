@@ -5,11 +5,18 @@ built for the [mystmd fork](https://github.com/regenscheid/mystmd) (see its
 `NystMD.md` for the extended table/glossary/bibliography hooks these
 templates rely on).
 
-| Template | Path | Use for |
+This repository holds the **NIST SP 800** template at its root. The NIST IR and FIPS
+templates live in their own repositories: a template has to sit at the root of what
+mystmd downloads, so one in a subdirectory can only ever be used by local path.
+
+| Template | Repository | Use for |
 |---|---|---|
-| **NIST SP 800** | repo root (`template.tex` / `template.yml`) | Special Publication 800 series |
-| **NIST IR** | `nistir/` | Internal / Interagency Reports |
-| **NIST FIPS** | `fips/` | Federal Information Processing Standards |
+| **NIST SP 800** | this repo (`template.tex` / `template.yml`) | Special Publication 800 series |
+| **NIST IR** | [myst-nist-ir](https://github.com/regenscheid/myst-nist-ir) | Internal / Interagency Reports |
+| **NIST FIPS** | [myst-nist-fips](https://github.com/regenscheid/myst-nist-fips) | Federal Information Processing Standards |
+
+`example/` is a minimal skeleton publication that exercises the template, the numbering
+plugins, a requirement box and an appendix.
 
 ![](thumbnail.png)
 
@@ -34,10 +41,12 @@ In your document frontmatter:
 ```yaml
 exports:
   - format: tex
-    template: ../path/to/myst-nist-tech-pubs        # SP 800
-    # template: ../path/to/myst-nist-tech-pubs/nistir
-    # template: ../path/to/myst-nist-tech-pubs/fips
+    template: https://github.com/regenscheid/myst-nist-tech-pubs.git   # SP 800
+    # template: https://github.com/regenscheid/myst-nist-ir.git
+    # template: https://github.com/regenscheid/myst-nist-fips.git
 ```
+
+A local checkout works too, e.g. `template: ../path/to/myst-nist-tech-pubs`.
 
 Key template options (see each `template.yml` for the full annotated list):
 

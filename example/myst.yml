@@ -1,29 +1,15 @@
 version: 1
 project:
-  id: 9868d671-c2e9-4142-97ad-afc88fab3c58
   toc:
-    - file: example.md
-  title: MystMD NIST Tech Pubs Example
-  authors:
-  - name: Andrew Regenscheid
-    orcid: 0000-0002-7859-8394
-  short_title: Tech Pubs Ex.
-  subtitle: A Prototype
-  doi: 10.6028/NIST.XXX.XXXX
-  options:
-    publication_identifier: NIST SP 800-123
-    publication_number: 800-123
-  keywords:
-    - MyST Templates
-    - NIST
+    - file: doc.md
   plugins:
     - type: javascript
       path: ../plugins/appendixNumberingPlugin.mjs
     - type: javascript
       path: ../plugins/disableNumberingPlugin.mjs
-  banner: ./nist-campus5.jpg
-site:
-  options:
-    style: ./NISTTechPubs.css
-    numbered_references: true
-  template: /workspaces/myst-theme/.deploy/article
+  exports:
+    - format: tex
+      template: ..
+      output: out/doc.tex
+      articles:
+        - file: doc.md

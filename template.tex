@@ -238,6 +238,8 @@
 [# endif #]
 \def\urlPubDOI{https://doi.org/\simplePubDOI}
 \def\hypPubDOI{\href{\urlPubDOI}{\simplePubDOI}}
+% Linked DOI for any other publication (e.g. the superseded one).
+\newcommand{\hypDOI}[1]{\href{https://doi.org/#1}{#1}}
 \def\hypUrlPubDOI{\url{\urlPubDOI}}
 
 \def\pubtitle{[-doc.title-]}
@@ -571,7 +573,7 @@
 % Front-matter parts (from myst parts)
 %=====================================================================
 \newcommand{\pubabstract}{[-parts.abstract-]}
-\newcommand{\keywords}{[- doc.keywords | join("; ") -]}
+\newcommand{\keywords}{[- doc.keywords | default([]) | join("; ") -]}
 
 \newtoggle{SHOW_FOREWORD}
 [# if parts.foreword #]
@@ -673,6 +675,11 @@
 \let\FramedOrig@acrlong\acrlong
 \let\FramedOrig@acrfull\acrfull
 \renewenvironment{framed}{%
+  % A box directly after a heading leaves the heading's \everypar hook
+  % pending, which unbalances the automatic paragraph tagging (tagpdf
+  % reports differing begin/end text-unit para hooks). Opening and closing
+  % a paragraph first consumes it.
+  \leavevmode\par
   \begin{FramedTColorBox}%
   \setstretch{1}%
   \setlength{\parindent}{0pt}%
@@ -697,6 +704,31 @@
   \end{FramedTColorBox}%
 }
 \makeatother
+
+%=====================================================================
+% Requirement boxes: the {requirement} directive (proof kind
+% "requirement") emits \begin{reqbox}...\end{reqbox}. Numbered within
+% the section, matching the MyST numbering option
+% `numbering: {"proof:requirement": {within: heading_1}}`.
+%=====================================================================
+\newtcolorbox[auto counter, number within=section]{reqbox}[1][]{%
+  breakable,
+  colback=gray!5,
+  colframe=gray!85,
+  fonttitle=\bfseries,
+  title=Requirement~\thetcbcounter:,
+  boxrule=0.6pt,
+  arc=1pt,
+  before={\par\vspace{4pt}},
+  after={\par\vspace{4pt}},
+  before upper={\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}},
+  #1,
+}
+% See the note on \leavevmode in the framed environment above. A wrapper
+% environment cannot be used here: passing tcolorbox an optional argument
+% needs a bracketed hash-one, which jtex reads as one of its own delimiters
+% (see the warning at the top of this file).
+\BeforeBeginEnvironment{reqbox}{\leavevmode\par}
 
 %=====================================================================
 \begin{document}

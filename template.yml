@@ -14,6 +14,10 @@ tags:
   - paper
 style:
   bibliography: natbib
+build:
+  # The template requires lualatex: \DocumentMetadata tagging and the
+  # OpenType font bundles do not work under jtex's -xelatex default.
+  engine: -lualatex
 parts:
   - id: abstract
     required: true
