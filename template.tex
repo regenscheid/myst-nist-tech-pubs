@@ -711,6 +711,7 @@
 % the section, matching the MyST numbering option
 % `numbering: {"proof:requirement": {within: heading_1}}`.
 %=====================================================================
+\makeatletter
 \newtcolorbox[auto counter, number within=section]{reqbox}[1][]{%
   breakable,
   colback=gray!5,
@@ -721,9 +722,13 @@
   arc=1pt,
   before={\par\vspace{4pt}},
   after={\par\vspace{4pt}},
-  before upper={\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}},
+  % mystmd emits \label as the first token of the box body, before
+  % tcolorbox has set \@currentlabel, so a reference would otherwise
+  % resolve to the enclosing section number instead of the requirement.
+  before upper={\protected@edef\@currentlabel{\thetcbcounter}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}},
   #1,
 }
+\makeatother
 % See the note on \leavevmode in the framed environment above. A wrapper
 % environment cannot be used here: passing tcolorbox an optional argument
 % needs a bracketed hash-one, which jtex reads as one of its own delimiters
